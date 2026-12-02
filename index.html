@@ -1,60 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Applied AI Engineer — a free 20-day hands-on AI engineering field academy. Learn, build and ship real projects." />
-  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./assets/styles.css" />
-  <link rel="stylesheet" href="./assets/galaxy.css" />
-  <link rel="stylesheet" href="./assets/landing.css" />
-  <title>Applied AI Engineer — Build what matters</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1117">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="Learn applied AI engineering through 20 hands-on lessons. Build a scoring API and a customer support assistant.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/galaxy.css">
+  <link rel="stylesheet" href="./assets/landing.css">
+  <title>Applied AI Engineer — Field Academy</title>
 </head>
 <body class="landing-mode">
-  <div id="landing" class="orbit-landing" aria-label="Applied AI Engineer introduction">
-    <video class="landing-sky" aria-hidden="true" autoplay muted loop playsinline preload="metadata" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/0bf7409c-9fa2-4bef-a49d-34903dcc91ad.png" src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4b73c700-3112-4c07-bd48-0af2893dff7c.mp4"></video>
-    <div class="landing-veil" aria-hidden="true"></div>
-    <header class="landing-bar">
+  <div id="landing" class="field-landing">
+    <a class="landing-skip" href="#/home">Skip to the academy</a>
+    <header class="landing-bar landing-wrap">
       <a class="landing-brand" href="#/" aria-label="Applied AI Engineer home">
-        <svg viewBox="0 0 26.9 16.6" width="27" height="17" fill="none" aria-hidden="true"><ellipse cx="13.25" cy="8.4" rx="13.2" ry="2.9" transform="rotate(-25 13.25 8.4)" stroke="currentColor" stroke-width="1.25"/><circle cx="13.25" cy="8.4" r="8.8" fill="#000"/><circle cx="13.25" cy="8.4" r="8.1" fill="currentColor"/><ellipse cx="13.25" cy="8.4" rx="13.2" ry="2.9" transform="rotate(-25 13.25 8.4)" stroke="#000" stroke-width=".9" stroke-dasharray="28.2 28.2"/><ellipse cx="13.25" cy="8.4" rx="13.2" ry="2.9" transform="rotate(-25 13.25 8.4)" stroke="currentColor" stroke-width="1.25" stroke-dasharray="28.2 28.2"/></svg>
-        <span>Applied AI Engineer</span>
+        <span class="field-mark" aria-hidden="true">A/</span>
+        <span>Applied AI <span>Engineer</span></span>
       </a>
-      <nav class="landing-links" aria-label="Explore academy">
-        <a href="#/curriculum">Curriculum</a><a href="#/projects">Projects</a><a href="#/progress">Progress</a>
+      <nav class="landing-links" aria-label="Academy navigation">
+        <a href="#/curriculum">Curriculum</a>
+        <a href="#/projects">Projects</a>
+        <a href="#/progress">Progress</a>
       </nav>
-      <div class="landing-actions"><a class="landing-btn landing-outline" href="#/curriculum">Explore missions</a><a class="landing-btn landing-solid" href="#/home">Enter academy</a></div>
-      <button class="landing-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="landing-menu"><svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-      <nav class="landing-menu" id="landing-menu" aria-label="Mobile academy navigation"><a href="#/home">Enter academy</a><a href="#/curriculum">Curriculum</a><a href="#/projects">Projects</a><a href="#/progress">Progress</a></nav>
     </header>
-    <main class="landing-screen">
-      <a class="landing-pill" href="#/curriculum"><span>Free</span>20 days. Real-world AI engineering.<span aria-hidden="true">↗</span></a>
-      <h1><span class="landing-line"><span>Learn beyond theory.</span></span><span class="landing-line"><span>Build what matters.</span></span></h1>
-      <p>Twenty days of hands-on missions, real projects and measurable progress. From first principles to production-ready AI.</p>
-      <div class="landing-cta"><a class="landing-btn landing-outline" href="#/curriculum">View roadmap</a><a class="landing-btn landing-solid" href="#/home">Start learning</a></div>
+
+    <main class="landing-hero landing-wrap">
+      <div class="landing-copy">
+        <p class="field-label">Field Academy</p>
+        <h1>Applied AI<br><span>Engineering</span></h1>
+        <p class="landing-summary">Build a scoring API and a customer support assistant in 20 hands-on lessons. Work through the labs, test your results, and save what you ship.</p>
+        <div class="landing-actions">
+          <a class="landing-button landing-primary" href="#/home">Start learning <span aria-hidden="true">↗</span></a>
+          <a class="landing-button landing-secondary" href="#/curriculum">View curriculum</a>
+        </div>
+        <dl class="landing-facts">
+          <div><dt>Lessons</dt><dd>20</dd></div>
+          <div><dt>Projects</dt><dd>2</dd></div>
+          <div><dt>Pace</dt><dd>Self-paced</dd></div>
+        </dl>
+      </div>
+      <section class="landing-preview" aria-labelledby="landing-preview-title">
+        <div class="preview-sky" aria-hidden="true">
+          <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/0bf7409c-9fa2-4bef-a49d-34903dcc91ad.png" alt="" fetchpriority="high">
+        </div>
+        <div class="preview-content">
+          <h2 id="landing-preview-title">Inside the academy</h2>
+          <div class="preview-lessons">
+            <a href="#/day/3"><span class="preview-day">DAY 03</span><span>FastAPI + Docker</span><span class="preview-arrow" aria-hidden="true">↗</span></a>
+            <a href="#/day/11"><span class="preview-day">DAY 11</span><span>RAG fundamentals</span><span class="preview-arrow" aria-hidden="true">↗</span></a>
+            <a href="#/day/17"><span class="preview-day">DAY 17</span><span>QLoRA + baseline</span><span class="preview-arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
     </main>
-    <footer class="landing-credit"><a href="https://ishuu.me" target="_blank" rel="noopener noreferrer">Made by I⚡️H</a></footer>
+
+    <footer class="landing-credit landing-wrap">
+      <span>Free to learn · No account required</span>
+      <a href="https://ishuu.me" target="_blank" rel="noopener noreferrer">Made by I⚡️H</a>
+    </footer>
   </div>
   <div id="app"><div class="boot-loading">Loading your learning workspace…</div></div>
-  <noscript>This learning workspace needs JavaScript. Enable JavaScript and reload.</noscript>
+  <noscript>Enable JavaScript to open the academy and save progress.</noscript>
   <script type="module" src="./src/app.js"></script>
-  <script>
-    (() => {
-      const landing=document.getElementById('landing');
-      const video=landing.querySelector('video');
-      const button=landing.querySelector('.landing-menu-button');
-      const menu=landing.querySelector('.landing-menu');
-      const setMenu=open=>{menu.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close menu':'Menu');};
-      button.addEventListener('click',e=>{e.stopPropagation();setMenu(!menu.classList.contains('open'));});
-      document.addEventListener('click',e=>{if(!e.target.closest('.landing-bar'))setMenu(false);});
-      document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
-      menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
-      const play=()=>{if(!video.paused)return;const result=video.play();if(result?.catch)result.catch(()=>{});};
-      play();video.addEventListener('canplay',play);
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('landing-mode'))play();});
-      document.addEventListener('pointerdown',play,{once:true,passive:true});
-      window.addEventListener('hashchange',()=>{if(location.hash&&location.hash!=='#/'&&location.hash!=='#'){video.pause();}else play();});
-    })();
-  </script>
 </body>
 </html>
