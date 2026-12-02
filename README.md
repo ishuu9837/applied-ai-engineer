@@ -4,11 +4,11 @@
 
 A free, browser-based **20-day / 120-hour Applied AI Engineering learning experience** with hands-on missions, coding exercises, projects, quizzes, progress tracking and XP-based achievements.
 
-The site combines a space-themed landing page with an interactive learning workspace. It is a static web application: **no login, account, backend API or database required**.
+The site combines a course landing page with an interactive learning workspace. It is a static web application: **no login, account, backend API or database required**.
 
 ## What's inside
 
-- **Landing page:** space artwork, lesson previews, responsive navigation and a **Start learning** button.
+- **Landing page:** a lab preview, responsive navigation and a **Start learning** button.
 - **Mission dashboard:** overview of your learning sprint, available lessons and progress.
 - **20-day roadmap:** structured AI engineering curriculum with staged releases.
 - **Hands-on learning:** lesson concepts, exercises, hints, reference material and project challenges.
@@ -65,7 +65,7 @@ There are no Cloudflare Worker, Wrangler, Vercel, D1, R2 or server-side authenti
 
 ### External landing-page assets
 
-The landing page uses a remotely hosted illustration behind the lesson previews. The preview links and background remain usable if the illustration is unavailable.
+The landing page includes a static API lab preview and links to published lessons.
 
 ## Lesson publishing
 
@@ -90,7 +90,6 @@ No registration or login is required. Progress, notes, quiz results and XP-relat
 - Clearing site data can permanently remove local progress.
 - Use **Settings → Export JSON backup** to download a copy of your progress.
 - The site is a self-guided learning environment, **not** a server-verified assessment platform.
-- The remote image host may receive normal browser requests when the illustration loads; do not interpret the absence of a custom tracking system as a guarantee of zero third-party requests.
 
 ## Repository layout
 
