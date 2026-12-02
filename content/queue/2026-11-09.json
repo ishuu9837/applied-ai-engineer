@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "batch": 4,
+  "releaseDateIST": "2026-11-09",
+  "days": [
+    {
+      "day": 10,
+      "title": "LLM APIs & structured output",
+      "tagline": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+      "outcome": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Python JSON",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/library/json.html"
+      },
+      "diagram": [
+        "User text",
+        "Provider interface",
+        "Parse JSON",
+        "Validate intent"
+      ],
+      "concepts": [
+        {
+          "title": "Provider boundary",
+          "body": "Treat a provider as an adapter that accepts a request and returns a response or typed failure.",
+          "deep": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter.",
+          "mentalModel": "Pass a fixed local string through the same validator a live adapter would use.",
+          "exercise": "Apply this idea to the fixture in day10.py. Pass a fixed local string through the same validator a live adapter would use.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Structural checks",
+          "body": "Valid JSON can still have the wrong fields or types.",
+          "deep": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape.",
+          "mentalModel": "Send an intent of billing first, then an unknown intent and a list.",
+          "exercise": "Apply this idea to the fixture in day10.py. Send an intent of billing first, then an unknown intent and a list.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Bounded retries",
+          "body": "Retry only failure categories that may recover, such as a transient connection problem.",
+          "deep": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer.",
+          "mentalModel": "Write separate outcomes for transient provider timeout and a malformed response.",
+          "exercise": "Apply this idea to the fixture in day10.py. Write separate outcomes for transient provider timeout and a malformed response.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Provider boundary",
+          "explanation": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter.",
+          "example": "Pass a fixed local string through the same validator a live adapter would use."
+        },
+        {
+          "title": "Structural checks",
+          "explanation": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape.",
+          "example": "Send an intent of billing first, then an unknown intent and a list."
+        },
+        {
+          "title": "Bounded retries",
+          "explanation": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer.",
+          "example": "Write separate outcomes for transient provider timeout and a malformed response."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the LLM APIs & structured output baseline",
+          "detail": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d10a",
+          "title": "Implement the LLM APIs & structured output baseline",
+          "minutes": 90,
+          "brief": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+          "deliverable": "day10.py, baseline output and documented input contract.",
+          "hints": [
+            "Provider boundary is the starting point.",
+            "Pass a fixed local string through the same validator a live adapter would use.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "import json\n\ndef parse_intent(raw):\n    value = json.loads(raw)\n    if not isinstance(value, dict) or set(value) != {\"intent\"}:\n        raise ValueError(\"expected an intent object\")\n    if value[\"intent\"] not in (\"billing\", \"returns\", \"other\"):\n        raise ValueError(\"unsupported intent\")\n    return value[\"intent\"]\n\nprint(parse_intent('{\"intent\":\"billing\"}'))\n",
+            "expected": "billing",
+            "run": "Save as day10.py and run python3 day10.py."
+          }
+        },
+        {
+          "id": "d10b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Structural checks gives you a failure to reason about.",
+            "Send an intent of billing first, then an unknown intent and a list.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day10.py\").items() if not k.startswith(\"__\")})\n\ntry:\n    parse_intent('[\"billing\"]')\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"invalid shape accepted\")\nprint(\"Check passed\")\n",
+            "expected": "billing\nCheck passed",
+            "run": "Save as edge.py next to day10.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d10c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Bounded retries is the measure of this stage.",
+            "Write separate outcomes for transient provider timeout and a malformed response.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day10.py\").items() if not k.startswith(\"__\")})\n\ndef fake_provider(payload):\n    if payload == \"timeout\":\n        raise TimeoutError(\"fixture timeout\")\n    return json.dumps({\"intent\": payload})\nassert parse_intent(fake_provider(\"returns\")) == \"returns\"\nprint(\"Check passed\")\n",
+            "expected": "billing\nCheck passed",
+            "run": "Save as verify.py next to day10.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Why use a fake provider in the lab?",
+          "choices": [
+            "To estimate live provider latency",
+            "To test an account quota",
+            "To exercise a deterministic boundary without credentials",
+            "To establish hosted model accuracy"
+          ],
+          "answer": 2,
+          "explanation": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter."
+        },
+        {
+          "question": "Which response should the parser reject?",
+          "choices": [
+            "A JSON object with intent billing",
+            "A JSON object with intent returns",
+            "A JSON object with intent other",
+            "A JSON list where an intent object is required"
+          ],
+          "answer": 3,
+          "explanation": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape."
+        },
+        {
+          "question": "Which issue is a reasonable bounded retry candidate?",
+          "choices": [
+            "A transient connection problem",
+            "A permanently unsupported intent",
+            "A wrong local schema",
+            "A consistently nonexistent tool"
+          ],
+          "answer": 0,
+          "explanation": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Keep the changed fixture and the expected result",
+            "Change several inputs at once",
+            "Remove assertions"
+          ],
+          "answer": 1,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "Actual output, setup and a limitation",
+            "A screenshot without context"
+          ],
+          "answer": 2,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Pass a fixed local string through the same validator a live adapter would use.",
+        "Send an intent of billing first, then an unknown intent and a list.",
+        "Write separate outcomes for transient provider timeout and a malformed response."
+      ],
+      "interview": [
+        "Explain how provider boundary affected your work. Pass a fixed local string through the same validator a live adapter would use.",
+        "Explain how structural checks affected your work. Send an intent of billing first, then an unknown intent and a list.",
+        "Explain how bounded retries affected your work. Write separate outcomes for transient provider timeout and a malformed response."
+      ],
+      "ship": [
+        "Commit day10.py, edge.py and verify.py with your extension.",
+        "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 11,
+      "title": "RAG fundamentals",
+      "tagline": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+      "outcome": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Policy chunks",
+        "Token match",
+        "Evidence selection",
+        "Cited answer or abstention"
+      ],
+      "concepts": [
+        {
+          "title": "Chunking",
+          "body": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning.",
+          "deep": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step.",
+          "mentalModel": "Use separate chunks for refund eligibility and delivery timing.",
+          "exercise": "Apply this idea to the fixture in day11.py. Use separate chunks for refund eligibility and delivery timing.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Grounding",
+          "body": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected.",
+          "deep": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim.",
+          "mentalModel": "Quote the selected fixture excerpt verbatim in the starter exercise.",
+          "exercise": "Apply this idea to the fixture in day11.py. Quote the selected fixture excerpt verbatim in the starter exercise.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Abstention",
+          "body": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough.",
+          "deep": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation.",
+          "mentalModel": "Compare refund questions with an unrelated weather question.",
+          "exercise": "Apply this idea to the fixture in day11.py. Compare refund questions with an unrelated weather question.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Chunking",
+          "explanation": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step.",
+          "example": "Use separate chunks for refund eligibility and delivery timing."
+        },
+        {
+          "title": "Grounding",
+          "explanation": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim.",
+          "example": "Quote the selected fixture excerpt verbatim in the starter exercise."
+        },
+        {
+          "title": "Abstention",
+          "explanation": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation.",
+          "example": "Compare refund questions with an unrelated weather question."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the RAG fundamentals baseline",
+          "detail": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Add an unanswerable fixture and compare citations before and after changing the evidence threshold."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d11a",
+          "title": "Implement the RAG fundamentals baseline",
+          "minutes": 90,
+          "brief": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+          "deliverable": "day11.py, baseline output and documented input contract.",
+          "hints": [
+            "Chunking is the starting point.",
+            "Use separate chunks for refund eligibility and delivery timing.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "import re\n\ndef terms(text):\n    return set(re.findall(r\"[a-z]+\", text.lower()))\n\ndef retrieve(question, chunks):\n    query = terms(question)\n    best = max(chunks, key=lambda row: len(query & terms(row[1])), default=None)\n    return best if best and query & terms(best[1]) else None\n\nchunks = [(\"returns\", \"Refund requests within thirty days\"), (\"shipping\", \"Delivery takes five days\")]\nprint(retrieve(\"refund deadline\", chunks))\nprint(retrieve(\"weather tomorrow\", chunks))\n",
+            "expected": "('returns', 'Refund requests within thirty days')\nNone",
+            "run": "Save as day11.py and run python3 day11.py."
+          }
+        },
+        {
+          "id": "d11b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Grounding gives you a failure to reason about.",
+            "Quote the selected fixture excerpt verbatim in the starter exercise.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day11.py\").items() if not k.startswith(\"__\")})\n\nassert retrieve(\"weather tomorrow\", chunks) is None\nprint(\"Check passed\")\n",
+            "expected": "('returns', 'Refund requests within thirty days')\nNone\nCheck passed",
+            "run": "Save as edge.py next to day11.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d11c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Add an unanswerable fixture and compare citations before and after changing the evidence threshold.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Abstention is the measure of this stage.",
+            "Compare refund questions with an unrelated weather question.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day11.py\").items() if not k.startswith(\"__\")})\n\ndef supported(question, minimum):\n    result = retrieve(question, chunks)\n    return result[0] if result and len(terms(question) & terms(result[1])) >= minimum else None\nassert supported(\"refund window\", 1) == \"returns\"\nassert supported(\"refund window\", 2) is None\nprint(\"Check passed\")\n",
+            "expected": "('returns', 'Refund requests within thirty days')\nNone\nCheck passed",
+            "run": "Save as verify.py next to day11.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "What makes a chunk useful as evidence?",
+          "choices": [
+            "It contains only the source title",
+            "It combines all unrelated policies",
+            "It has no identifier",
+            "It preserves the context needed to support the claim"
+          ],
+          "answer": 3,
+          "explanation": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step."
+        },
+        {
+          "question": "When is a citation useful?",
+          "choices": [
+            "When the cited excerpt supports the actual claim",
+            "Whenever a source ID exists",
+            "Whenever its URL is long",
+            "Only when no excerpt is available"
+          ],
+          "answer": 0,
+          "explanation": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim."
+        },
+        {
+          "question": "What should happen without evidence?",
+          "choices": [
+            "Pick a random source",
+            "Return an explicit abstention",
+            "Claim the closest text supports the answer",
+            "Hide the result state"
+          ],
+          "answer": 1,
+          "explanation": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Keep the changed fixture and the expected result",
+            "Remove assertions"
+          ],
+          "answer": 2,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context",
+            "Actual output, setup and a limitation"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Use separate chunks for refund eligibility and delivery timing.",
+        "Quote the selected fixture excerpt verbatim in the starter exercise.",
+        "Compare refund questions with an unrelated weather question."
+      ],
+      "interview": [
+        "Explain how chunking affected your work. Use separate chunks for refund eligibility and delivery timing.",
+        "Explain how grounding affected your work. Quote the selected fixture excerpt verbatim in the starter exercise.",
+        "Explain how abstention affected your work. Compare refund questions with an unrelated weather question."
+      ],
+      "ship": [
+        "Commit day11.py, edge.py and verify.py with your extension.",
+        "Add an unanswerable fixture and compare citations before and after changing the evidence threshold.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 12,
+      "title": "Hybrid search & reranking",
+      "tagline": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+      "outcome": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Lexical ranking",
+        "Semantic ranking",
+        "Rank fusion",
+        "Reranked candidates"
+      ],
+      "concepts": [
+        {
+          "title": "Complementary retrieval",
+          "body": "Lexical ranking can find precise error IDs and product strings.",
+          "deep": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate.",
+          "mentalModel": "Use two fixed rankings to model the interfaces before adding search dependencies.",
+          "exercise": "Apply this idea to the fixture in day12.py. Use two fixed rankings to model the interfaces before adding search dependencies.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Reciprocal rank fusion",
+          "body": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings.",
+          "deep": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions.",
+          "mentalModel": "Compute the component scores for the document appearing second in both input lists.",
+          "exercise": "Apply this idea to the fixture in day12.py. Compute the component scores for the document appearing second in both input lists.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Candidate-stage limits",
+          "body": "A reranker only reorders candidates it receives.",
+          "deep": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality.",
+          "mentalModel": "Remove the relevant document from both lists and explain the failure.",
+          "exercise": "Apply this idea to the fixture in day12.py. Remove the relevant document from both lists and explain the failure.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Complementary retrieval",
+          "explanation": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate.",
+          "example": "Use two fixed rankings to model the interfaces before adding search dependencies."
+        },
+        {
+          "title": "Reciprocal rank fusion",
+          "explanation": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions.",
+          "example": "Compute the component scores for the document appearing second in both input lists."
+        },
+        {
+          "title": "Candidate-stage limits",
+          "explanation": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality.",
+          "example": "Remove the relevant document from both lists and explain the failure."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Hybrid search & reranking baseline",
+          "detail": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d12a",
+          "title": "Implement the Hybrid search & reranking baseline",
+          "minutes": 90,
+          "brief": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+          "deliverable": "day12.py, baseline output and documented input contract.",
+          "hints": [
+            "Complementary retrieval is the starting point.",
+            "Use two fixed rankings to model the interfaces before adding search dependencies.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from collections import defaultdict\n\ndef fuse(rankings, constant=60):\n    scores = defaultdict(float)\n    for ranking in rankings:\n        for rank, item in enumerate(dict.fromkeys(ranking), start=1):\n            scores[item] += 1 / (constant + rank)\n    return sorted(scores, key=lambda item: (-scores[item], item))\n\nprint(fuse([[\"lexical\", \"shared\"], [\"semantic\", \"shared\"]]))\n",
+            "expected": "['shared', 'lexical', 'semantic']",
+            "run": "Save as day12.py and run python3 day12.py."
+          }
+        },
+        {
+          "id": "d12b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Reciprocal rank fusion gives you a failure to reason about.",
+            "Compute the component scores for the document appearing second in both input lists.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day12.py\").items() if not k.startswith(\"__\")})\n\nassert fuse([[\"a\", \"a\", \"b\"]]) == fuse([[\"a\", \"b\"]])\nprint(\"Check passed\")\n",
+            "expected": "['shared', 'lexical', 'semantic']\nCheck passed",
+            "run": "Save as edge.py next to day12.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d12c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Candidate-stage limits is the measure of this stage.",
+            "Remove the relevant document from both lists and explain the failure.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day12.py\").items() if not k.startswith(\"__\")})\n\ncases = [((\"a\", \"x\"), (\"b\", \"x\"), \"x\"), ((\"y\", \"a\"), (\"y\", \"b\"), \"y\")]\nassert sum(fuse([lexical, semantic])[0] == relevant for lexical, semantic, relevant in cases) == 2\nprint(\"Check passed\")\n",
+            "expected": "['shared', 'lexical', 'semantic']\nCheck passed",
+            "run": "Save as verify.py next to day12.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Which case especially favors lexical lookup?",
+          "choices": [
+            "An exact error identifier",
+            "A paraphrase sharing no terms",
+            "The need to compress an image",
+            "Scoring a document absent from the index"
+          ],
+          "answer": 0,
+          "explanation": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate."
+        },
+        {
+          "question": "What does reciprocal rank fusion primarily combine?",
+          "choices": [
+            "Embedding dimensions",
+            "Candidate positions in ranked lists",
+            "Document file sizes",
+            "Latency measurements"
+          ],
+          "answer": 1,
+          "explanation": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions."
+        },
+        {
+          "question": "What if no retriever returns the relevant document?",
+          "choices": [
+            "The reranker can always add it",
+            "Top-1 accuracy automatically increases",
+            "The reranker cannot recover it from the candidate set",
+            "A different fusion constant guarantees recovery"
+          ],
+          "answer": 2,
+          "explanation": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions",
+            "Keep the changed fixture and the expected result"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "Actual output, setup and a limitation",
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Use two fixed rankings to model the interfaces before adding search dependencies.",
+        "Compute the component scores for the document appearing second in both input lists.",
+        "Remove the relevant document from both lists and explain the failure."
+      ],
+      "interview": [
+        "Explain how complementary retrieval affected your work. Use two fixed rankings to model the interfaces before adding search dependencies.",
+        "Explain how reciprocal rank fusion affected your work. Compute the component scores for the document appearing second in both input lists.",
+        "Explain how candidate-stage limits affected your work. Remove the relevant document from both lists and explain the failure."
+      ],
+      "ship": [
+        "Commit day12.py, edge.py and verify.py with your extension.",
+        "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    }
+  ]
+}

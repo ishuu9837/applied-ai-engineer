@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "batch": 6,
+  "releaseDateIST": "2026-11-11",
+  "days": [
+    {
+      "day": 16,
+      "title": "Public demo + measurement",
+      "tagline": "Prepare a shareable support assistant demo and report p50, p95 and failed requests from a measured run.",
+      "outcome": "Prepare a shareable support assistant demo and report p50, p95 and failed requests from a measured run.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Synthetic requests",
+        "Timed demo",
+        "Status and latency",
+        "Report"
+      ],
+      "concepts": [
+        {
+          "title": "Repeatable baseline",
+          "body": "Specify fixture inputs, sample size, runtime environment and whether the service was warmed up.",
+          "deep": "Specify fixture inputs, sample size, runtime environment and whether the service was warmed up. Keep the run runnable by another reviewer, record real measurements, and separate synthetic inputs from any claim about customer traffic.",
+          "mentalModel": "Record a short warm-up and a separately measured batch.",
+          "exercise": "Apply this idea to the fixture in day16.py. Record a short warm-up and a separately measured batch.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Tail latency",
+          "body": "The median summarizes a typical response, while p95 highlights slow requests.",
+          "deep": "The median summarizes a typical response, while p95 highlights slow requests. For small samples the nearest-rank p95 may be the maximum, so report sample size and calculation method alongside the value.",
+          "mentalModel": "Compare the p95 before and after adding one high-latency event.",
+          "exercise": "Apply this idea to the fixture in day16.py. Compare the p95 before and after adding one high-latency event.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Failures in reports",
+          "body": "A latency report can look fast if failed or timed-out requests simply disappear.",
+          "deep": "A latency report can look fast if failed or timed-out requests simply disappear. Report the failure count, indicate which requests were included in percentiles, and preserve a fallback if the demo service does not respond.",
+          "mentalModel": "Include a scriptable demo fallback with a synthetic support policy.",
+          "exercise": "Apply this idea to the fixture in day16.py. Include a scriptable demo fallback with a synthetic support policy.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Repeatable baseline",
+          "explanation": "Specify fixture inputs, sample size, runtime environment and whether the service was warmed up. Keep the run runnable by another reviewer, record real measurements, and separate synthetic inputs from any claim about customer traffic.",
+          "example": "Record a short warm-up and a separately measured batch."
+        },
+        {
+          "title": "Tail latency",
+          "explanation": "The median summarizes a typical response, while p95 highlights slow requests. For small samples the nearest-rank p95 may be the maximum, so report sample size and calculation method alongside the value.",
+          "example": "Compare the p95 before and after adding one high-latency event."
+        },
+        {
+          "title": "Failures in reports",
+          "explanation": "A latency report can look fast if failed or timed-out requests simply disappear. Report the failure count, indicate which requests were included in percentiles, and preserve a fallback if the demo service does not respond.",
+          "example": "Include a scriptable demo fallback with a synthetic support policy."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Public demo + measurement baseline",
+          "detail": "Prepare a shareable support assistant demo and report p50, p95 and failed requests from a measured run."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Remove the slowest timeout from the report and explain how that biases your result."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Time at least twenty local calls and use the same sample size for any before-and-after comparison."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d16a",
+          "title": "Implement the Public demo + measurement baseline",
+          "minutes": 90,
+          "brief": "Prepare a shareable support assistant demo and report p50, p95 and failed requests from a measured run.",
+          "deliverable": "day16.py, baseline output and documented input contract.",
+          "hints": [
+            "Repeatable baseline is the starting point.",
+            "Record a short warm-up and a separately measured batch.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from math import ceil\n\ndef report(events):\n    times = sorted(ms for status, ms in events if status == 200)\n    percentile = lambda p: times[ceil(p * len(times)) - 1] if times else None\n    return (percentile(0.5), percentile(0.95), len(events) - len(times))\n\nprint(report([(200, 10), (200, 25), (200, 40), (503, 80)]))\n",
+            "expected": "(25, 40, 1)",
+            "run": "Save as day16.py and run python3 day16.py."
+          }
+        },
+        {
+          "id": "d16b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Remove the slowest timeout from the report and explain how that biases your result.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Tail latency gives you a failure to reason about.",
+            "Compare the p95 before and after adding one high-latency event.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day16.py\").items() if not k.startswith(\"__\")})\n\nassert report([(503, 80)]) == (None, None, 1)\nprint(\"Check passed\")\n",
+            "expected": "(25, 40, 1)\nCheck passed",
+            "run": "Save as edge.py next to day16.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d16c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Time at least twenty local calls and use the same sample size for any before-and-after comparison.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Failures in reports is the measure of this stage.",
+            "Include a scriptable demo fallback with a synthetic support policy.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day16.py\").items() if not k.startswith(\"__\")})\n\nfrom time import perf_counter\nfixtures = []\nfor _ in range(20):\n    start = perf_counter()\n    status = 200 if \"refund\" in \"refund policy\" else 404\n    fixtures.append((status, (perf_counter() - start) * 1000))\np50, p95, failures = report(fixtures)\nassert 0 <= p50 <= p95 and failures == 0\nprint(\"Check passed\")\n",
+            "expected": "(25, 40, 1)\nCheck passed",
+            "run": "Save as verify.py next to day16.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Remove the slowest timeout from the report and explain how that biases your result.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Which makes a benchmark reproducible?",
+          "choices": [
+            "Record sample size, fixtures, environment and warm-up",
+            "Record only the fastest call",
+            "Change fixtures per iteration",
+            "Omit the test command"
+          ],
+          "answer": 0,
+          "explanation": "Specify fixture inputs, sample size, runtime environment and whether the service was warmed up. Keep the run runnable by another reviewer, record real measurements, and separate synthetic inputs from any claim about customer traffic."
+        },
+        {
+          "question": "What can nearest-rank p95 be on a tiny sample?",
+          "choices": [
+            "Always the minimum",
+            "The maximum",
+            "Always the median",
+            "Always outside the observed range"
+          ],
+          "answer": 1,
+          "explanation": "The median summarizes a typical response, while p95 highlights slow requests. For small samples the nearest-rank p95 may be the maximum, so report sample size and calculation method alongside the value."
+        },
+        {
+          "question": "What should a report say about timeouts?",
+          "choices": [
+            "Silently drop them",
+            "Replace each by the fastest result",
+            "Count them and state how they affect percentiles",
+            "Report them as successful answers"
+          ],
+          "answer": 2,
+          "explanation": "A latency report can look fast if failed or timed-out requests simply disappear. Report the failure count, indicate which requests were included in percentiles, and preserve a fallback if the demo service does not respond."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions",
+            "Keep the changed fixture and the expected result"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "Actual output, setup and a limitation",
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Record a short warm-up and a separately measured batch.",
+        "Compare the p95 before and after adding one high-latency event.",
+        "Include a scriptable demo fallback with a synthetic support policy."
+      ],
+      "interview": [
+        "Explain how repeatable baseline affected your work. Record a short warm-up and a separately measured batch.",
+        "Explain how tail latency affected your work. Compare the p95 before and after adding one high-latency event.",
+        "Explain how failures in reports affected your work. Include a scriptable demo fallback with a synthetic support policy."
+      ],
+      "ship": [
+        "Commit day16.py, edge.py and verify.py with your extension.",
+        "Time at least twenty local calls and use the same sample size for any before-and-after comparison.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 17,
+      "title": "QLoRA + baseline",
+      "tagline": "Prepare a leak-free supervised adapter dataset and document a prompt-only baseline before training.",
+      "outcome": "Prepare a leak-free supervised adapter dataset and document a prompt-only baseline before training.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Hugging Face PEFT",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://huggingface.co/docs/peft/developer_guides/quantization"
+      },
+      "diagram": [
+        "Labeled support examples",
+        "Group split",
+        "Chat records",
+        "Baseline and training plan"
+      ],
+      "concepts": [
+        {
+          "title": "LoRA adapters",
+          "body": "LoRA represents an update through low-rank matrices while holding base weights frozen.",
+          "deep": "LoRA represents an update through low-rank matrices while holding base weights frozen. A smaller trainable parameter count can make experimentation more practical. QLoRA additionally trains adapters over a quantized base model.",
+          "mentalModel": "For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights.",
+          "exercise": "Apply this idea to the fixture in day17.py. For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Split by conversation",
+          "body": "A model can appear to generalize if near-identical turns from the same ticket fall into both partitions.",
+          "deep": "A model can appear to generalize if near-identical turns from the same ticket fall into both partitions. Group by ticket before converting examples to the model template, and check that the group IDs do not overlap.",
+          "mentalModel": "Put two turns from one ticket together even when the text differs.",
+          "exercise": "Apply this idea to the fixture in day17.py. Put two turns from one ticket together even when the text differs.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Prompt-only baseline",
+          "body": "An adapter's benefit is measurable only against a meaningful reference.",
+          "deep": "An adapter's benefit is measurable only against a meaningful reference. Freeze a prompt-only evaluation on the same holdout labels and answer format before training. Compare output correctness, resource usage and a basic regression slice.",
+          "mentalModel": "Write down base model identifier, prompt version and held-out example IDs.",
+          "exercise": "Apply this idea to the fixture in day17.py. Write down base model identifier, prompt version and held-out example IDs.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "LoRA adapters",
+          "explanation": "LoRA represents an update through low-rank matrices while holding base weights frozen. A smaller trainable parameter count can make experimentation more practical. QLoRA additionally trains adapters over a quantized base model.",
+          "example": "For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights."
+        },
+        {
+          "title": "Split by conversation",
+          "explanation": "A model can appear to generalize if near-identical turns from the same ticket fall into both partitions. Group by ticket before converting examples to the model template, and check that the group IDs do not overlap.",
+          "example": "Put two turns from one ticket together even when the text differs."
+        },
+        {
+          "title": "Prompt-only baseline",
+          "explanation": "An adapter's benefit is measurable only against a meaningful reference. Freeze a prompt-only evaluation on the same holdout labels and answer format before training. Compare output correctness, resource usage and a basic regression slice.",
+          "example": "Write down base model identifier, prompt version and held-out example IDs."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the QLoRA + baseline baseline",
+          "detail": "Prepare a leak-free supervised adapter dataset and document a prompt-only baseline before training."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Do a row-level split on a multi-turn fixture and locate the overlapping conversation ID."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Serialize train and evaluation chat records and report unique group counts plus overlap."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d17a",
+          "title": "Implement the QLoRA + baseline baseline",
+          "minutes": 90,
+          "brief": "Prepare a leak-free supervised adapter dataset and document a prompt-only baseline before training.",
+          "deliverable": "day17.py, baseline output and documented input contract.",
+          "hints": [
+            "LoRA adapters is the starting point.",
+            "For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "rows = [(\"a\", \"refund?\", \"billing\"), (\"a\", \"status?\", \"billing\"),\n        (\"b\", \"ship date?\", \"shipping\"), (\"c\", \"who are you?\", \"other\")]\n\ndef split(rows, evaluation_groups):\n    train = [row for row in rows if row[0] not in evaluation_groups]\n    evaluation = [row for row in rows if row[0] in evaluation_groups]\n    assert {r[0] for r in train}.isdisjoint({r[0] for r in evaluation})\n    return train, evaluation\n\nprint(*(len(part) for part in split(rows, {\"b\"})))\n",
+            "expected": "3 1",
+            "run": "Save as day17.py and run python3 day17.py."
+          }
+        },
+        {
+          "id": "d17b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Do a row-level split on a multi-turn fixture and locate the overlapping conversation ID.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Split by conversation gives you a failure to reason about.",
+            "Put two turns from one ticket together even when the text differs.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day17.py\").items() if not k.startswith(\"__\")})\n\nassert [r[0] for r in split(rows, {\"a\"})[1]] == [\"a\", \"a\"]\nprint(\"Check passed\")\n",
+            "expected": "3 1\nCheck passed",
+            "run": "Save as edge.py next to day17.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d17c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Serialize train and evaluation chat records and report unique group counts plus overlap.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Prompt-only baseline is the measure of this stage.",
+            "Write down base model identifier, prompt version and held-out example IDs.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day17.py\").items() if not k.startswith(\"__\")})\n\nimport json\ntrain, evaluation = split(rows, {\"b\"})\nencoded = [json.dumps({\"messages\": [{\"role\": \"user\", \"content\": q}, {\"role\": \"assistant\", \"content\": a}]}) for _, q, a in train]\nassert len(encoded) == 3 and len({row[0] for row in evaluation}) == 1\nprint(\"Check passed\")\n",
+            "expected": "3 1\nCheck passed",
+            "run": "Save as verify.py next to day17.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Do a row-level split on a multi-turn fixture and locate the overlapping conversation ID.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "What does QLoRA combine?",
+          "choices": [
+            "Two independently trained dense models",
+            "Low-rank adapters and a quantized base model",
+            "A search index and image classifier",
+            "A larger tokenizer and more labels"
+          ],
+          "answer": 1,
+          "explanation": "LoRA represents an update through low-rank matrices while holding base weights frozen. A smaller trainable parameter count can make experimentation more practical. QLoRA additionally trains adapters over a quantized base model."
+        },
+        {
+          "question": "Which grouping reduces overlap for a support dataset?",
+          "choices": [
+            "The length of the user message",
+            "The order in which files were saved",
+            "Conversation or ticket ID",
+            "The last character in each row"
+          ],
+          "answer": 2,
+          "explanation": "A model can appear to generalize if near-identical turns from the same ticket fall into both partitions. Group by ticket before converting examples to the model template, and check that the group IDs do not overlap."
+        },
+        {
+          "question": "What comparison should be frozen before training?",
+          "choices": [
+            "A metric on training examples alone",
+            "A prompt optimized on holdout outcomes",
+            "A new holdout for the candidate only",
+            "A prompt-only baseline on the same holdout"
+          ],
+          "answer": 3,
+          "explanation": "An adapter's benefit is measurable only against a meaningful reference. Freeze a prompt-only evaluation on the same holdout labels and answer format before training. Compare output correctness, resource usage and a basic regression slice."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Keep the changed fixture and the expected result",
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "Actual output, setup and a limitation",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 1,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights.",
+        "Put two turns from one ticket together even when the text differs.",
+        "Write down base model identifier, prompt version and held-out example IDs."
+      ],
+      "interview": [
+        "Explain how lora adapters affected your work. For an illustrative 128 by 128 projection and rank 4, compare 16,384 dense weights with 1,024 adapter weights.",
+        "Explain how split by conversation affected your work. Put two turns from one ticket together even when the text differs.",
+        "Explain how prompt-only baseline affected your work. Write down base model identifier, prompt version and held-out example IDs."
+      ],
+      "ship": [
+        "Commit day17.py, edge.py and verify.py with your extension.",
+        "Serialize train and evaluation chat records and report unique group counts plus overlap.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 18,
+      "title": "Fine-tune & compare",
+      "tagline": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+      "outcome": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Hugging Face PEFT",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://huggingface.co/docs/peft/developer_guides/quantization"
+      },
+      "diagram": [
+        "Frozen evaluation data",
+        "Baseline and adapter outputs",
+        "Paired errors",
+        "Ship or defer"
+      ],
+      "concepts": [
+        {
+          "title": "Bounded runs",
+          "body": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria.",
+          "deep": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run.",
+          "mentalModel": "Write a maximum-step and memory budget before selecting hardware.",
+          "exercise": "Apply this idea to the fixture in day18.py. Write a maximum-step and memory budget before selecting hardware.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Paired comparison",
+          "body": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example.",
+          "deep": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization.",
+          "mentalModel": "Build a table of baseline-correct and adapter-correct flags.",
+          "exercise": "Apply this idea to the fixture in day18.py. Build a table of baseline-correct and adapter-correct flags.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Deployment decision",
+          "body": "Report metrics together with compute cost, latency, regressions and known limitations.",
+          "deep": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results.",
+          "mentalModel": "Choose a failure class that would block release even if average accuracy rises.",
+          "exercise": "Apply this idea to the fixture in day18.py. Choose a failure class that would block release even if average accuracy rises.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Bounded runs",
+          "explanation": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run.",
+          "example": "Write a maximum-step and memory budget before selecting hardware."
+        },
+        {
+          "title": "Paired comparison",
+          "explanation": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization.",
+          "example": "Build a table of baseline-correct and adapter-correct flags."
+        },
+        {
+          "title": "Deployment decision",
+          "explanation": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results.",
+          "example": "Choose a failure class that would block release even if average accuracy rises."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Fine-tune & compare baseline",
+          "detail": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d18a",
+          "title": "Implement the Fine-tune & compare baseline",
+          "minutes": 90,
+          "brief": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+          "deliverable": "day18.py, baseline output and documented input contract.",
+          "hints": [
+            "Bounded runs is the starting point.",
+            "Write a maximum-step and memory budget before selecting hardware.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "def compare(rows):\n    improved = sum(base != label and candidate == label for label, base, candidate in rows)\n    regressed = sum(base == label and candidate != label for label, base, candidate in rows)\n    return improved, regressed\n\nrows = [(\"refund\", \"other\", \"refund\"), (\"ship\", \"ship\", \"other\"),\n        (\"return\", \"other\", \"return\")]\nprint(compare(rows))\n",
+            "expected": "(2, 1)",
+            "run": "Save as day18.py and run python3 day18.py."
+          }
+        },
+        {
+          "id": "d18b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Paired comparison gives you a failure to reason about.",
+            "Build a table of baseline-correct and adapter-correct flags.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day18.py\").items() if not k.startswith(\"__\")})\n\nassert compare([(\"x\", \"x\", \"x\"), (\"x\", \"y\", \"y\")]) == (0, 0)\nprint(\"Check passed\")\n",
+            "expected": "(2, 1)\nCheck passed",
+            "run": "Save as edge.py next to day18.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d18c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Deployment decision is the measure of this stage.",
+            "Choose a failure class that would block release even if average accuracy rises.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day18.py\").items() if not k.startswith(\"__\")})\n\nimproved, regressed = compare(rows)\nreport = {\"rows\": len(rows), \"improved\": improved, \"regressed\": regressed, \"mode\": \"fixture\"}\nassert report[\"improved\"] - report[\"regressed\"] == 1\nprint(\"Check passed\")\n",
+            "expected": "(2, 1)\nCheck passed",
+            "run": "Save as verify.py next to day18.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "What should a bounded run record before training?",
+          "choices": [
+            "Only the run's eventual accuracy",
+            "A guessed final loss",
+            "A maximum step count and compute budget",
+            "The output screen size"
+          ],
+          "answer": 2,
+          "explanation": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run."
+        },
+        {
+          "question": "What does paired evaluation compare?",
+          "choices": [
+            "Candidate examples against unrelated baseline examples",
+            "Only two average run times",
+            "Training loss with a help article",
+            "Baseline and candidate decisions on the same examples"
+          ],
+          "answer": 3,
+          "explanation": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization."
+        },
+        {
+          "question": "Which can block a release even if average accuracy rises?",
+          "choices": [
+            "Regression on a high-cost failure class",
+            "A longer model name",
+            "A renamed notebook",
+            "A different dashboard theme"
+          ],
+          "answer": 0,
+          "explanation": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Keep the changed fixture and the expected result",
+            "Change several inputs at once",
+            "Remove assertions"
+          ],
+          "answer": 1,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "Actual output, setup and a limitation",
+            "A screenshot without context"
+          ],
+          "answer": 2,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Write a maximum-step and memory budget before selecting hardware.",
+        "Build a table of baseline-correct and adapter-correct flags.",
+        "Choose a failure class that would block release even if average accuracy rises."
+      ],
+      "interview": [
+        "Explain how bounded runs affected your work. Write a maximum-step and memory budget before selecting hardware.",
+        "Explain how paired comparison affected your work. Build a table of baseline-correct and adapter-correct flags.",
+        "Explain how deployment decision affected your work. Choose a failure class that would block release even if average accuracy rises."
+      ],
+      "ship": [
+        "Commit day18.py, edge.py and verify.py with your extension.",
+        "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    }
+  ]
+}

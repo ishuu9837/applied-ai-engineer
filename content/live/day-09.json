@@ -1,0 +1,252 @@
+{
+  "day": 9,
+  "title": "Ship Project 1",
+  "tagline": "Demonstrate an invoice score with a versioned artifact, an input contract, and a tested rollback.",
+  "outcome": "Demonstrate an invoice score with a versioned artifact, an input contract, and a tested rollback.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "FastAPI",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://fastapi.tiangolo.com/tutorial/testing/"
+  },
+  "diagram": [
+    "Invoice JSON",
+    "Validation",
+    "Versioned model",
+    "Score and version"
+  ],
+  "concepts": [
+    {
+      "title": "Scoring contract",
+      "body": "Write down accepted fields, ranges and output semantics before the demo.",
+      "deep": "Write down accepted fields, ranges and output semantics before the demo. A binary risk flag should identify the model version in the response, and callers should get a predictable error when an input violates the contract.",
+      "mentalModel": "Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API.",
+      "exercise": "Apply this idea to the fixture in day09.py. Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Rollback",
+      "body": "Keep the prior approved artifact available and make changing the active version reversible.",
+      "deep": "Keep the prior approved artifact available and make changing the active version reversible. Re-run your smoke fixtures after a rollback so you can confirm which version is serving responses.",
+      "mentalModel": "Show how a threshold change affects a 35-day invoice and which version returned the result.",
+      "exercise": "Apply this idea to the fixture in day09.py. Show how a threshold change affects a 35-day invoice and which version returned the result.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Handoff evidence",
+      "body": "A reproducible demo includes startup instructions, request examples, test output and the stated limitations of the training data.",
+      "deep": "A reproducible demo includes startup instructions, request examples, test output and the stated limitations of the training data. Include your real observed results even if the model is only a small prototype.",
+      "mentalModel": "Use synthetic invoice fixtures and label quality claims accordingly.",
+      "exercise": "Apply this idea to the fixture in day09.py. Use synthetic invoice fixtures and label quality claims accordingly.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Scoring contract",
+      "explanation": "Write down accepted fields, ranges and output semantics before the demo. A binary risk flag should identify the model version in the response, and callers should get a predictable error when an input violates the contract.",
+      "example": "Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API."
+    },
+    {
+      "title": "Rollback",
+      "explanation": "Keep the prior approved artifact available and make changing the active version reversible. Re-run your smoke fixtures after a rollback so you can confirm which version is serving responses.",
+      "example": "Show how a threshold change affects a 35-day invoice and which version returned the result."
+    },
+    {
+      "title": "Handoff evidence",
+      "explanation": "A reproducible demo includes startup instructions, request examples, test output and the stated limitations of the training data. Include your real observed results even if the model is only a small prototype.",
+      "example": "Use synthetic invoice fixtures and label quality claims accordingly."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Ship Project 1 baseline",
+      "detail": "Demonstrate an invoice score with a versioned artifact, an input contract, and a tested rollback."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Point the scorer at an unknown release and document the startup or loading error."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Add this scorer to the Day 3 route and save a real smoke test transcript for both model versions."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d9a",
+      "title": "Implement the Ship Project 1 baseline",
+      "minutes": 90,
+      "brief": "Demonstrate an invoice score with a versioned artifact, an input contract, and a tested rollback.",
+      "deliverable": "day09.py, baseline output and documented input contract.",
+      "hints": [
+        "Scoring contract is the starting point.",
+        "Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "MODELS = {\"v1\": 30, \"v2\": 40}\n\ndef score(payload, version):\n    days = payload.get(\"days_overdue\")\n    if type(days) is not int or days < 0:\n        raise ValueError(\"days_overdue must be a non-negative integer\")\n    return {\"risk\": days >= MODELS[version], \"version\": version}\n\nprint(score({\"days_overdue\": 35}, \"v2\"))\nprint(score({\"days_overdue\": 35}, \"v1\"))\n",
+        "expected": "{'risk': False, 'version': 'v2'}\n{'risk': True, 'version': 'v1'}",
+        "run": "Save as day09.py and run python3 day09.py."
+      }
+    },
+    {
+      "id": "d9b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Point the scorer at an unknown release and document the startup or loading error.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Rollback gives you a failure to reason about.",
+        "Show how a threshold change affects a 35-day invoice and which version returned the result.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day09.py\").items() if not k.startswith(\"__\")})\n\ntry:\n    score({\"days_overdue\": 35}, \"missing\")\nexcept KeyError:\n    pass\nelse:\n    raise AssertionError(\"unknown version accepted\")\nprint(\"Check passed\")\n",
+        "expected": "{'risk': False, 'version': 'v2'}\n{'risk': True, 'version': 'v1'}\nCheck passed",
+        "run": "Save as edge.py next to day09.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d9c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Add this scorer to the Day 3 route and save a real smoke test transcript for both model versions.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Handoff evidence is the measure of this stage.",
+        "Use synthetic invoice fixtures and label quality claims accordingly.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day09.py\").items() if not k.startswith(\"__\")})\n\nfixture = {\"days_overdue\": 35}\nassert score(fixture, \"v1\") == {\"risk\": True, \"version\": \"v1\"}\nassert score(fixture, \"v2\") == {\"risk\": False, \"version\": \"v2\"}\nprint(\"Check passed\")\n",
+        "expected": "{'risk': False, 'version': 'v2'}\n{'risk': True, 'version': 'v1'}\nCheck passed",
+        "run": "Save as verify.py next to day09.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Point the scorer at an unknown release and document the startup or loading error.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "What must a score response include for traceability?",
+      "choices": [
+        "The full local path to the artifact",
+        "The model version used",
+        "The host password",
+        "Every development record"
+      ],
+      "answer": 1,
+      "explanation": "Write down accepted fields, ranges and output semantics before the demo. A binary risk flag should identify the model version in the response, and callers should get a predictable error when an input violates the contract."
+    },
+    {
+      "question": "How can you confirm rollback worked?",
+      "choices": [
+        "Change a UI label without checking scores",
+        "Delete both artifacts",
+        "Run smoke fixtures and check responses report the prior version",
+        "Inspect the old README only"
+      ],
+      "answer": 2,
+      "explanation": "Keep the prior approved artifact available and make changing the active version reversible. Re-run your smoke fixtures after a rollback so you can confirm which version is serving responses."
+    },
+    {
+      "question": "Which statement is supported by a synthetic demo?",
+      "choices": [
+        "Real invoice default rates improved",
+        "The model generalizes to every customer",
+        "The rollback works on every host",
+        "The specified fixtures passed"
+      ],
+      "answer": 3,
+      "explanation": "A reproducible demo includes startup instructions, request examples, test output and the stated limitations of the training data. Include your real observed results even if the model is only a small prototype."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Keep the changed fixture and the expected result",
+        "Record only the result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 0,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "Actual output, setup and a limitation",
+        "A sample pasted as a real run",
+        "A screenshot without context"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API.",
+    "Show how a threshold change affects a 35-day invoice and which version returned the result.",
+    "Use synthetic invoice fixtures and label quality claims accordingly."
+  ],
+  "interview": [
+    "Explain how scoring contract affected your work. Record successful and invalid JSON fixtures before wrapping the function with the Day 3 API.",
+    "Explain how rollback affected your work. Show how a threshold change affects a 35-day invoice and which version returned the result.",
+    "Explain how handoff evidence affected your work. Use synthetic invoice fixtures and label quality claims accordingly."
+  ],
+  "ship": [
+    "Commit day09.py, edge.py and verify.py with your extension.",
+    "Add this scorer to the Day 3 route and save a real smoke test transcript for both model versions.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

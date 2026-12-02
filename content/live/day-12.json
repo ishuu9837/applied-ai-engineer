@@ -1,0 +1,252 @@
+{
+  "day": 12,
+  "title": "Hybrid search & reranking",
+  "tagline": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+  "outcome": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Local Python 3",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.python.org/3/tutorial/"
+  },
+  "diagram": [
+    "Lexical ranking",
+    "Semantic ranking",
+    "Rank fusion",
+    "Reranked candidates"
+  ],
+  "concepts": [
+    {
+      "title": "Complementary retrieval",
+      "body": "Lexical ranking can find precise error IDs and product strings.",
+      "deep": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate.",
+      "mentalModel": "Use two fixed rankings to model the interfaces before adding search dependencies.",
+      "exercise": "Apply this idea to the fixture in day12.py. Use two fixed rankings to model the interfaces before adding search dependencies.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Reciprocal rank fusion",
+      "body": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings.",
+      "deep": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions.",
+      "mentalModel": "Compute the component scores for the document appearing second in both input lists.",
+      "exercise": "Apply this idea to the fixture in day12.py. Compute the component scores for the document appearing second in both input lists.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Candidate-stage limits",
+      "body": "A reranker only reorders candidates it receives.",
+      "deep": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality.",
+      "mentalModel": "Remove the relevant document from both lists and explain the failure.",
+      "exercise": "Apply this idea to the fixture in day12.py. Remove the relevant document from both lists and explain the failure.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Complementary retrieval",
+      "explanation": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate.",
+      "example": "Use two fixed rankings to model the interfaces before adding search dependencies."
+    },
+    {
+      "title": "Reciprocal rank fusion",
+      "explanation": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions.",
+      "example": "Compute the component scores for the document appearing second in both input lists."
+    },
+    {
+      "title": "Candidate-stage limits",
+      "explanation": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality.",
+      "example": "Remove the relevant document from both lists and explain the failure."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Hybrid search & reranking baseline",
+      "detail": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d12a",
+      "title": "Implement the Hybrid search & reranking baseline",
+      "minutes": 90,
+      "brief": "Merge two ranked candidate lists and inspect whether a relevant document moves into the first result.",
+      "deliverable": "day12.py, baseline output and documented input contract.",
+      "hints": [
+        "Complementary retrieval is the starting point.",
+        "Use two fixed rankings to model the interfaces before adding search dependencies.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from collections import defaultdict\n\ndef fuse(rankings, constant=60):\n    scores = defaultdict(float)\n    for ranking in rankings:\n        for rank, item in enumerate(dict.fromkeys(ranking), start=1):\n            scores[item] += 1 / (constant + rank)\n    return sorted(scores, key=lambda item: (-scores[item], item))\n\nprint(fuse([[\"lexical\", \"shared\"], [\"semantic\", \"shared\"]]))\n",
+        "expected": "['shared', 'lexical', 'semantic']",
+        "run": "Save as day12.py and run python3 day12.py."
+      }
+    },
+    {
+      "id": "d12b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Reciprocal rank fusion gives you a failure to reason about.",
+        "Compute the component scores for the document appearing second in both input lists.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day12.py\").items() if not k.startswith(\"__\")})\n\nassert fuse([[\"a\", \"a\", \"b\"]]) == fuse([[\"a\", \"b\"]])\nprint(\"Check passed\")\n",
+        "expected": "['shared', 'lexical', 'semantic']\nCheck passed",
+        "run": "Save as edge.py next to day12.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d12c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Candidate-stage limits is the measure of this stage.",
+        "Remove the relevant document from both lists and explain the failure.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day12.py\").items() if not k.startswith(\"__\")})\n\ncases = [((\"a\", \"x\"), (\"b\", \"x\"), \"x\"), ((\"y\", \"a\"), (\"y\", \"b\"), \"y\")]\nassert sum(fuse([lexical, semantic])[0] == relevant for lexical, semantic, relevant in cases) == 2\nprint(\"Check passed\")\n",
+        "expected": "['shared', 'lexical', 'semantic']\nCheck passed",
+        "run": "Save as verify.py next to day12.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Compare rankings after duplicate entries in one source and ensure each source contributes once per document.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "Which case especially favors lexical lookup?",
+      "choices": [
+        "An exact error identifier",
+        "A paraphrase sharing no terms",
+        "The need to compress an image",
+        "Scoring a document absent from the index"
+      ],
+      "answer": 0,
+      "explanation": "Lexical ranking can find precise error IDs and product strings. Dense retrieval can connect related phrases when their words differ. Compare the two result sets before combining them and label which retriever contributed each candidate."
+    },
+    {
+      "question": "What does reciprocal rank fusion primarily combine?",
+      "choices": [
+        "Embedding dimensions",
+        "Candidate positions in ranked lists",
+        "Document file sizes",
+        "Latency measurements"
+      ],
+      "answer": 1,
+      "explanation": "Reciprocal rank fusion adds evidence based on the position of documents in multiple rankings. Since it uses positions, you can combine scores from rankers with unrelated scales. A smaller constant increases the influence of top positions."
+    },
+    {
+      "question": "What if no retriever returns the relevant document?",
+      "choices": [
+        "The reranker can always add it",
+        "Top-1 accuracy automatically increases",
+        "The reranker cannot recover it from the candidate set",
+        "A different fusion constant guarantees recovery"
+      ],
+      "answer": 2,
+      "explanation": "A reranker only reorders candidates it receives. If earlier retrieval misses the relevant item completely, a stronger reranker cannot recover it. Measure candidate recall separately from ranking quality."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Record only the result",
+        "Change several inputs at once",
+        "Remove assertions",
+        "Keep the changed fixture and the expected result"
+      ],
+      "answer": 3,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "Actual output, setup and a limitation",
+        "An unmeasured accuracy claim",
+        "A sample pasted as a real run",
+        "A screenshot without context"
+      ],
+      "answer": 0,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Use two fixed rankings to model the interfaces before adding search dependencies.",
+    "Compute the component scores for the document appearing second in both input lists.",
+    "Remove the relevant document from both lists and explain the failure."
+  ],
+  "interview": [
+    "Explain how complementary retrieval affected your work. Use two fixed rankings to model the interfaces before adding search dependencies.",
+    "Explain how reciprocal rank fusion affected your work. Compute the component scores for the document appearing second in both input lists.",
+    "Explain how candidate-stage limits affected your work. Remove the relevant document from both lists and explain the failure."
+  ],
+  "ship": [
+    "Commit day12.py, edge.py and verify.py with your extension.",
+    "Report top-1 accuracy for a small set of labeled queries for lexical, semantic and fused rankings.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

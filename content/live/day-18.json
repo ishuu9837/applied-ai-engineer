@@ -1,0 +1,252 @@
+{
+  "day": 18,
+  "title": "Fine-tune & compare",
+  "tagline": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+  "outcome": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Hugging Face PEFT",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://huggingface.co/docs/peft/developer_guides/quantization"
+  },
+  "diagram": [
+    "Frozen evaluation data",
+    "Baseline and adapter outputs",
+    "Paired errors",
+    "Ship or defer"
+  ],
+  "concepts": [
+    {
+      "title": "Bounded runs",
+      "body": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria.",
+      "deep": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run.",
+      "mentalModel": "Write a maximum-step and memory budget before selecting hardware.",
+      "exercise": "Apply this idea to the fixture in day18.py. Write a maximum-step and memory budget before selecting hardware.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Paired comparison",
+      "body": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example.",
+      "deep": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization.",
+      "mentalModel": "Build a table of baseline-correct and adapter-correct flags.",
+      "exercise": "Apply this idea to the fixture in day18.py. Build a table of baseline-correct and adapter-correct flags.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Deployment decision",
+      "body": "Report metrics together with compute cost, latency, regressions and known limitations.",
+      "deep": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results.",
+      "mentalModel": "Choose a failure class that would block release even if average accuracy rises.",
+      "exercise": "Apply this idea to the fixture in day18.py. Choose a failure class that would block release even if average accuracy rises.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Bounded runs",
+      "explanation": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run.",
+      "example": "Write a maximum-step and memory budget before selecting hardware."
+    },
+    {
+      "title": "Paired comparison",
+      "explanation": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization.",
+      "example": "Build a table of baseline-correct and adapter-correct flags."
+    },
+    {
+      "title": "Deployment decision",
+      "explanation": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results.",
+      "example": "Choose a failure class that would block release even if average accuracy rises."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Fine-tune & compare baseline",
+      "detail": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d18a",
+      "title": "Implement the Fine-tune & compare baseline",
+      "minutes": 90,
+      "brief": "Run or plan a budgeted adapter experiment and compare candidate and baseline using paired holdout outputs.",
+      "deliverable": "day18.py, baseline output and documented input contract.",
+      "hints": [
+        "Bounded runs is the starting point.",
+        "Write a maximum-step and memory budget before selecting hardware.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "def compare(rows):\n    improved = sum(base != label and candidate == label for label, base, candidate in rows)\n    regressed = sum(base == label and candidate != label for label, base, candidate in rows)\n    return improved, regressed\n\nrows = [(\"refund\", \"other\", \"refund\"), (\"ship\", \"ship\", \"other\"),\n        (\"return\", \"other\", \"return\")]\nprint(compare(rows))\n",
+        "expected": "(2, 1)",
+        "run": "Save as day18.py and run python3 day18.py."
+      }
+    },
+    {
+      "id": "d18b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Paired comparison gives you a failure to reason about.",
+        "Build a table of baseline-correct and adapter-correct flags.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day18.py\").items() if not k.startswith(\"__\")})\n\nassert compare([(\"x\", \"x\", \"x\"), (\"x\", \"y\", \"y\")]) == (0, 0)\nprint(\"Check passed\")\n",
+        "expected": "(2, 1)\nCheck passed",
+        "run": "Save as edge.py next to day18.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d18c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Deployment decision is the measure of this stage.",
+        "Choose a failure class that would block release even if average accuracy rises.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day18.py\").items() if not k.startswith(\"__\")})\n\nimproved, regressed = compare(rows)\nreport = {\"rows\": len(rows), \"improved\": improved, \"regressed\": regressed, \"mode\": \"fixture\"}\nassert report[\"improved\"] - report[\"regressed\"] == 1\nprint(\"Check passed\")\n",
+        "expected": "(2, 1)\nCheck passed",
+        "run": "Save as verify.py next to day18.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Change the evaluation prompt only for the candidate and explain why the comparison no longer isolates the adapter.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "What should a bounded run record before training?",
+      "choices": [
+        "Only the run's eventual accuracy",
+        "A guessed final loss",
+        "A maximum step count and compute budget",
+        "The output screen size"
+      ],
+      "answer": 2,
+      "explanation": "Specify a compute budget and the configuration before training: dataset, model, rank, maximum steps, seed and checkpoint criteria. Use a small smoke run to verify formatting and loss behavior before committing a longer run."
+    },
+    {
+      "question": "What does paired evaluation compare?",
+      "choices": [
+        "Candidate examples against unrelated baseline examples",
+        "Only two average run times",
+        "Training loss with a help article",
+        "Baseline and candidate decisions on the same examples"
+      ],
+      "answer": 3,
+      "explanation": "Evaluate both systems on the same rows so every changed score can be traced to a concrete example. Examine improved and regressed cases separately. A gain from one synthetic slice cannot establish broad generalization."
+    },
+    {
+      "question": "Which can block a release even if average accuracy rises?",
+      "choices": [
+        "Regression on a high-cost failure class",
+        "A longer model name",
+        "A renamed notebook",
+        "A different dashboard theme"
+      ],
+      "answer": 0,
+      "explanation": "Report metrics together with compute cost, latency, regressions and known limitations. A candidate may remain experimental when improvements are small or failure costs are high. Label fixture-only results separately from actual training results."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Record only the result",
+        "Keep the changed fixture and the expected result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "A sample pasted as a real run",
+        "Actual output, setup and a limitation",
+        "A screenshot without context"
+      ],
+      "answer": 2,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Write a maximum-step and memory budget before selecting hardware.",
+    "Build a table of baseline-correct and adapter-correct flags.",
+    "Choose a failure class that would block release even if average accuracy rises."
+  ],
+  "interview": [
+    "Explain how bounded runs affected your work. Write a maximum-step and memory budget before selecting hardware.",
+    "Explain how paired comparison affected your work. Build a table of baseline-correct and adapter-correct flags.",
+    "Explain how deployment decision affected your work. Choose a failure class that would block release even if average accuracy rises."
+  ],
+  "ship": [
+    "Commit day18.py, edge.py and verify.py with your extension.",
+    "Save a paired report of improvements and regressions with actual run metadata, or record that training could not be run.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

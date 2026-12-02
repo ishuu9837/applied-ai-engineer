@@ -74,9 +74,11 @@ Lessons are published from **reviewed content**, rather than generated automatic
 - `scripts/release.mjs` handles eligible releases.
 - `.github/workflows/publish.yml` validates the project and schedules publication.
 
-The first prepared batch covers **Days 1–3**, scheduled for **November 6, 2026 (IST)**. The presence of a prepared batch does **not** mean those lessons are already live. Check `content/live/catalog.json` for the actual `releasedDays` list. As of November 6, 2026 (IST), **Days 1–3 are published** in `content/live/`.
+The curriculum has seven batches: six groups of three lessons and a final group of two. Check `content/live/catalog.json` for the days in a production build. Full-course availability begins when the updated static build is deployed.
 
-Additional lessons require prepared, reviewed content before release.
+The publisher processes due batches in order. A missing batch is logged as waiting for review, and later batches stay queued. A malformed batch fails validation. Rerunning a release with no new eligible content leaves the published files unchanged.
+
+Days 4–20 include runnable Python references built around synthetic fixtures. The Spark, Delta, MLflow, hosted model and adapter exercises can be extended with their respective runtimes. The local references run without credentials.
 
 ## Progress and privacy
 

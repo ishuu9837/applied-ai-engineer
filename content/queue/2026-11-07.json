@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "batch": 2,
+  "releaseDateIST": "2026-11-07",
+  "days": [
+    {
+      "day": 4,
+      "title": "Databricks & Spark",
+      "tagline": "Aggregate invoice amounts by customer and explain how the same transformation runs as a Spark job.",
+      "outcome": "Aggregate invoice amounts by customer and explain how the same transformation runs as a Spark job.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Apache Spark",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html"
+      },
+      "diagram": [
+        "Raw invoices",
+        "Typed rows",
+        "Group by customer",
+        "Totals"
+      ],
+      "concepts": [
+        {
+          "title": "Lazy execution",
+          "body": "Spark builds a logical plan for transformations such as select and groupBy.",
+          "deep": "Spark builds a logical plan for transformations such as select and groupBy. An action such as show or write executes that plan. Use explain before collecting results, and reserve collect for outputs you know fit in driver memory.",
+          "mentalModel": "Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame.",
+          "exercise": "Apply this idea to the fixture in day04.py. Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Shuffle cost",
+          "body": "Grouping redistributes records with the same key so their totals can be computed together.",
+          "deep": "Grouping redistributes records with the same key so their totals can be computed together. Inspect the Spark plan for Exchange and think about what happens when most records share a single key.",
+          "mentalModel": "Compare a key count table before and after adding a hot customer.",
+          "exercise": "Apply this idea to the fixture in day04.py. Compare a key count table before and after adding a hot customer.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Row granularity",
+          "body": "One input row represents a single invoice.",
+          "deep": "One input row represents a single invoice. Grouping changes the grain to one row per customer. Keeping the grain explicit prevents you from treating an aggregate as if it were another invoice.",
+          "mentalModel": "Explain why joining totals back to invoices can duplicate a customer total.",
+          "exercise": "Apply this idea to the fixture in day04.py. Explain why joining totals back to invoices can duplicate a customer total.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Lazy execution",
+          "explanation": "Spark builds a logical plan for transformations such as select and groupBy. An action such as show or write executes that plan. Use explain before collecting results, and reserve collect for outputs you know fit in driver memory.",
+          "example": "Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame."
+        },
+        {
+          "title": "Shuffle cost",
+          "explanation": "Grouping redistributes records with the same key so their totals can be computed together. Inspect the Spark plan for Exchange and think about what happens when most records share a single key.",
+          "example": "Compare a key count table before and after adding a hot customer."
+        },
+        {
+          "title": "Row granularity",
+          "explanation": "One input row represents a single invoice. Grouping changes the grain to one row per customer. Keeping the grain explicit prevents you from treating an aggregate as if it were another invoice.",
+          "example": "Explain why joining totals back to invoices can duplicate a customer total."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Databricks & Spark baseline",
+          "detail": "Aggregate invoice amounts by customer and explain how the same transformation runs as a Spark job."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Add a duplicate invoice ID upstream and decide where deduplication belongs."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Add a reconciliation check comparing the sum of customer totals with the sum of the original valid invoices."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d4a",
+          "title": "Implement the Databricks & Spark baseline",
+          "minutes": 90,
+          "brief": "Aggregate invoice amounts by customer and explain how the same transformation runs as a Spark job.",
+          "deliverable": "day04.py, baseline output and documented input contract.",
+          "hints": [
+            "Lazy execution is the starting point.",
+            "Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from collections import defaultdict\n\ndef totals(rows):\n    result = defaultdict(int)\n    for customer, amount in rows:\n        result[customer] += amount\n    return dict(result)\n\nrows = [(\"a\", 12), (\"b\", 5), (\"a\", 8)]\nprint(sorted(totals(rows).items()))\nassert totals([]) == {}\n",
+            "expected": "[('a', 20), ('b', 5)]",
+            "run": "Save as day04.py and run python3 day04.py."
+          }
+        },
+        {
+          "id": "d4b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Add a duplicate invoice ID upstream and decide where deduplication belongs.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Shuffle cost gives you a failure to reason about.",
+            "Compare a key count table before and after adding a hot customer.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day04.py\").items() if not k.startswith(\"__\")})\n\nassert totals([(\"a\", 10), (\"a\", 10), (\"b\", 2)]) == {\"a\": 20, \"b\": 2}\nprint(\"Check passed\")\n",
+            "expected": "[('a', 20), ('b', 5)]\nCheck passed",
+            "run": "Save as edge.py next to day04.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d4c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Add a reconciliation check comparing the sum of customer totals with the sum of the original valid invoices.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Row granularity is the measure of this stage.",
+            "Explain why joining totals back to invoices can duplicate a customer total.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day04.py\").items() if not k.startswith(\"__\")})\n\nrows = [(\"a\", 8), (\"b\", 22), (\"a\", 5)]\nassert sum(totals(rows).values()) == sum(amount for _, amount in rows)\nprint(\"Check passed\")\n",
+            "expected": "[('a', 20), ('b', 5)]\nCheck passed",
+            "run": "Save as verify.py next to day04.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Add a duplicate invoice ID upstream and decide where deduplication belongs.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Which operation triggers a Spark job?",
+          "choices": [
+            "Calling show on the grouped DataFrame",
+            "Declaring a schema",
+            "Creating a column expression",
+            "Assigning the DataFrame to a variable"
+          ],
+          "answer": 0,
+          "explanation": "Spark builds a logical plan for transformations such as select and groupBy. An action such as show or write executes that plan. Use explain before collecting results, and reserve collect for outputs you know fit in driver memory."
+        },
+        {
+          "question": "What can make a groupBy shuffle slow?",
+          "choices": [
+            "Every key has the same small record count",
+            "Most records share one key",
+            "There is only one input record",
+            "Results are grouped after collecting a tiny fixture"
+          ],
+          "answer": 1,
+          "explanation": "Grouping redistributes records with the same key so their totals can be computed together. Inspect the Spark plan for Exchange and think about what happens when most records share a single key."
+        },
+        {
+          "question": "What is the output grain of totals by customer?",
+          "choices": [
+            "One row per invoice",
+            "One row per partition",
+            "One row per customer",
+            "One row per month"
+          ],
+          "answer": 2,
+          "explanation": "One input row represents a single invoice. Grouping changes the grain to one row per customer. Keeping the grain explicit prevents you from treating an aggregate as if it were another invoice."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions",
+            "Keep the changed fixture and the expected result"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "Actual output, setup and a limitation",
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame.",
+        "Compare a key count table before and after adding a hot customer.",
+        "Explain why joining totals back to invoices can duplicate a customer total."
+      ],
+      "interview": [
+        "Explain how lazy execution affected your work. Translate the local loop into groupBy('customer').sum('amount') on a two-column Spark DataFrame.",
+        "Explain how shuffle cost affected your work. Compare a key count table before and after adding a hot customer.",
+        "Explain how row granularity affected your work. Explain why joining totals back to invoices can duplicate a customer total."
+      ],
+      "ship": [
+        "Commit day04.py, edge.py and verify.py with your extension.",
+        "Add a reconciliation check comparing the sum of customer totals with the sum of the original valid invoices.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Delta, quality & medallion",
+      "tagline": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+      "outcome": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Delta Lake",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.delta.io/latest/quick-start.html"
+      },
+      "diagram": [
+        "Bronze raw rows",
+        "Silver validation",
+        "Quarantine and clean rows",
+        "Gold totals"
+      ],
+      "concepts": [
+        {
+          "title": "Medallion layers",
+          "body": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold.",
+          "deep": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source.",
+          "mentalModel": "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+          "exercise": "Apply this idea to the fixture in day05.py. Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Quality checks",
+          "body": "Define which conditions make a row invalid and attach a reason to each rejection.",
+          "deep": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch.",
+          "mentalModel": "The reference checks amount and identity separately and reconciles counts.",
+          "exercise": "Apply this idea to the fixture in day05.py. The reference checks amount and identity separately and reconciles counts.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Delta transaction history",
+          "body": "A Delta table records committed changes in a transaction log.",
+          "deep": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write.",
+          "mentalModel": "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+          "exercise": "Apply this idea to the fixture in day05.py. Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Medallion layers",
+          "explanation": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source.",
+          "example": "Keep invoice 2 in bronze even when its negative amount puts it in quarantine."
+        },
+        {
+          "title": "Quality checks",
+          "explanation": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch.",
+          "example": "The reference checks amount and identity separately and reconciles counts."
+        },
+        {
+          "title": "Delta transaction history",
+          "explanation": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write.",
+          "example": "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Delta, quality & medallion baseline",
+          "detail": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Change a numeric field to text and inspect whether coercion is part of your contract."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Add duplicate invoice detection without discarding the first valid row."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d5a",
+          "title": "Implement the Delta, quality & medallion baseline",
+          "minutes": 90,
+          "brief": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+          "deliverable": "day05.py, baseline output and documented input contract.",
+          "hints": [
+            "Medallion layers is the starting point.",
+            "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "def split_quality(rows):\n    valid, rejected = [], []\n    for invoice, amount in rows:\n        if not invoice or type(amount) is not int or amount < 0:\n            rejected.append((invoice, amount, \"invalid identity or amount\"))\n        else:\n            valid.append((invoice, amount))\n    return valid, rejected\n\nrows = [(\"i1\", 20), (\"i2\", -5), (\"i3\", 10)]\ngood, bad = split_quality(rows)\nassert len(rows) == len(good) + len(bad)\nprint(len(good), len(bad), sum(amount for _, amount in good))\n",
+            "expected": "2 1 30",
+            "run": "Save as day05.py and run python3 day05.py."
+          }
+        },
+        {
+          "id": "d5b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Change a numeric field to text and inspect whether coercion is part of your contract.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Quality checks gives you a failure to reason about.",
+            "The reference checks amount and identity separately and reconciles counts.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day05.py\").items() if not k.startswith(\"__\")})\n\nassert not split_quality([(\"i4\", \"10\")])[0]\nprint(\"Check passed\")\n",
+            "expected": "2 1 30\nCheck passed",
+            "run": "Save as edge.py next to day05.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d5c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Add duplicate invoice detection without discarding the first valid row.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Delta transaction history is the measure of this stage.",
+            "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day05.py\").items() if not k.startswith(\"__\")})\n\nrows = [(\"i1\", 20), (\"i1\", 20), (\"i2\", 12)]\nunique = dict(reversed(rows))\nassert sum(amount for _, amount in split_quality(unique.items())[0]) == 32\nprint(\"Check passed\")\n",
+            "expected": "2 1 30\nCheck passed",
+            "run": "Save as verify.py next to day05.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Change a numeric field to text and inspect whether coercion is part of your contract.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Where should the original rejected row be retained?",
+          "choices": [
+            "Gold summary only",
+            "Bronze",
+            "A dashboard metric only",
+            "A temporary Spark plan"
+          ],
+          "answer": 1,
+          "explanation": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source."
+        },
+        {
+          "question": "What reconciles an input batch?",
+          "choices": [
+            "Gold rows equal raw invoices",
+            "Rejected rows are always zero",
+            "Accepted plus rejected count equals input count",
+            "All silver rows have the same customer"
+          ],
+          "answer": 2,
+          "explanation": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch."
+        },
+        {
+          "question": "Which artifact helps trace a Delta table change?",
+          "choices": [
+            "A renamed notebook tab",
+            "The driver hostname alone",
+            "The aggregate row count by itself",
+            "Transaction history and table versions"
+          ],
+          "answer": 3,
+          "explanation": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Keep the changed fixture and the expected result",
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "Actual output, setup and a limitation",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 1,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+        "The reference checks amount and identity separately and reconciles counts.",
+        "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+      ],
+      "interview": [
+        "Explain how medallion layers affected your work. Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+        "Explain how quality checks affected your work. The reference checks amount and identity separately and reconciles counts.",
+        "Explain how delta transaction history affected your work. Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+      ],
+      "ship": [
+        "Commit day05.py, edge.py and verify.py with your extension.",
+        "Add duplicate invoice detection without discarding the first valid row.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Features & honest baselines",
+      "tagline": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+      "outcome": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Timestamped rows",
+        "Chronological split",
+        "Baseline predictions",
+        "Holdout metrics"
+      ],
+      "concepts": [
+        {
+          "title": "Prediction time",
+          "body": "A feature must be available at the moment of scoring.",
+          "deep": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature.",
+          "mentalModel": "Write an as-of time for the amount, days overdue and final payment fields.",
+          "exercise": "Apply this idea to the fixture in day06.py. Write an as-of time for the amount, days overdue and final payment fields.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Chronological holdout",
+          "body": "Split rows by time before fitting or tuning any transformation.",
+          "deep": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use.",
+          "mentalModel": "Put the first four fixture rows in development and evaluate on the last four.",
+          "exercise": "Apply this idea to the fixture in day06.py. Put the first four fixture rows in development and evaluate on the last four.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Simple baselines",
+          "body": "Compare a transparent rule with an all-negative baseline using the same labeled rows.",
+          "deep": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible.",
+          "mentalModel": "Report a false positive and false negative separately.",
+          "exercise": "Apply this idea to the fixture in day06.py. Report a false positive and false negative separately.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Prediction time",
+          "explanation": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature.",
+          "example": "Write an as-of time for the amount, days overdue and final payment fields."
+        },
+        {
+          "title": "Chronological holdout",
+          "explanation": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use.",
+          "example": "Put the first four fixture rows in development and evaluate on the last four."
+        },
+        {
+          "title": "Simple baselines",
+          "explanation": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible.",
+          "example": "Report a false positive and false negative separately."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Features & honest baselines baseline",
+          "detail": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Add a future-looking feature and explain why the resulting score is invalid even if it improves."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Recalculate precision and recall from the confusion counts and explain zero denominators."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d6a",
+          "title": "Implement the Features & honest baselines baseline",
+          "minutes": 90,
+          "brief": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+          "deliverable": "day06.py, baseline output and documented input contract.",
+          "hints": [
+            "Prediction time is the starting point.",
+            "Write an as-of time for the amount, days overdue and final payment fields.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "def counts(labels, predictions):\n    assert len(labels) == len(predictions)\n    pairs = list(zip(labels, predictions))\n    return tuple(pairs.count(pair) for pair in [(0, 0), (0, 1), (1, 0), (1, 1)])\n\nholdout = [(8, 0), (31, 1), (12, 1), (43, 0)]\nlabels = [label for _, label in holdout]\nprint(counts(labels, [0] * len(labels)))\nprint(counts(labels, [int(days >= 30) for days, _ in holdout]))\n",
+            "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)",
+            "run": "Save as day06.py and run python3 day06.py."
+          }
+        },
+        {
+          "id": "d6b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Add a future-looking feature and explain why the resulting score is invalid even if it improves.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Chronological holdout gives you a failure to reason about.",
+            "Put the first four fixture rows in development and evaluate on the last four.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day06.py\").items() if not k.startswith(\"__\")})\n\nassert counts([1], [0]) == (0, 0, 1, 0)\nprint(\"Check passed\")\n",
+            "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)\nCheck passed",
+            "run": "Save as edge.py next to day06.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d6c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Recalculate precision and recall from the confusion counts and explain zero denominators.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Simple baselines is the measure of this stage.",
+            "Report a false positive and false negative separately.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day06.py\").items() if not k.startswith(\"__\")})\n\n_, fp, fn, tp = counts([0, 1, 1], [1, 1, 0])\nassert tp / (tp + fp) == tp / (tp + fn) == 0.5\nprint(\"Check passed\")\n",
+            "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)\nCheck passed",
+            "run": "Save as verify.py next to day06.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Add a future-looking feature and explain why the resulting score is invalid even if it improves.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Which feature would leak the invoice outcome?",
+          "choices": [
+            "Amount known at scoring",
+            "Current days overdue",
+            "Final payment confirmation",
+            "Known invoice currency"
+          ],
+          "answer": 2,
+          "explanation": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature."
+        },
+        {
+          "question": "Where should final performance be measured on time-ordered data?",
+          "choices": [
+            "On the same rows used for tuning",
+            "On the first training batch",
+            "On a sample picked after inspecting errors",
+            "On untouched rows later than the development data"
+          ],
+          "answer": 3,
+          "explanation": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use."
+        },
+        {
+          "question": "What makes a rule-vs-constant comparison fair?",
+          "choices": [
+            "Score both on the same labeled holdout",
+            "Give each method a different holdout",
+            "Tune both against test outcomes",
+            "Compare rule recall to constant accuracy"
+          ],
+          "answer": 0,
+          "explanation": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Keep the changed fixture and the expected result",
+            "Change several inputs at once",
+            "Remove assertions"
+          ],
+          "answer": 1,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "Actual output, setup and a limitation",
+            "A screenshot without context"
+          ],
+          "answer": 2,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Write an as-of time for the amount, days overdue and final payment fields.",
+        "Put the first four fixture rows in development and evaluate on the last four.",
+        "Report a false positive and false negative separately."
+      ],
+      "interview": [
+        "Explain how prediction time affected your work. Write an as-of time for the amount, days overdue and final payment fields.",
+        "Explain how chronological holdout affected your work. Put the first four fixture rows in development and evaluate on the last four.",
+        "Explain how simple baselines affected your work. Report a false positive and false negative separately."
+      ],
+      "ship": [
+        "Commit day06.py, edge.py and verify.py with your extension.",
+        "Recalculate precision and recall from the confusion counts and explain zero denominators.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    }
+  ]
+}

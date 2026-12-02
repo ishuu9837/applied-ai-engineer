@@ -1,43 +1,64 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {currentISTDate} from '../src/roadmap.js';
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const queue=path.join(root,'content/queue');
-const live=path.join(root,'content/live');
-const start='2026-11-06';
-const end='2026-11-25';
-const allowed=Array.from({length:7},(_,i)=>`2026-11-${String(i+6).padStart(2,'0')}`);
-const dateArg=process.argv.find(a=>a.startsWith('--date='));
-const today=dateArg?dateArg.slice(7):currentISTDate();
-if(!/^\d{4}-\d{2}-\d{2}$/.test(today)) throw new Error(`Invalid date: ${today}`);
-const catalogPath=path.join(live,'catalog.json');
-const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
-const storedDays=new Set(catalog.releasedDays);
-if(today<start){console.log(`Not started (${today}). No change.`);process.exit(0);}
-for(let i=0;i<allowed.length;i++){
-  const publishOn=allowed[i];if(publishOn>today)break;
-  const expected=Array.from({length:Math.min(3,20-i*3)},(_,j)=>i*3+j+1);
-  const pending=expected.filter(day=>!storedDays.has(day));
-  if(!pending.length)continue;
-  const source=path.join(queue,`${publishOn}.json`);
-  if(!fs.existsSync(source))throw new Error(`Missing prepared batch: ${source}. No unreviewed content will be generated or published.`);
-  const batch=JSON.parse(fs.readFileSync(source,'utf8'));
-  if(batch.schemaVersion!==1||batch.releaseDateIST!==publishOn||!Array.isArray(batch.days)||batch.days.length!==expected.length||batch.days.some((x,j)=>x.day!==expected[j]||!Array.isArray(x.quiz)||x.quiz.length!==5||!Array.isArray(x.tasks)))throw new Error(`Invalid batch ${publishOn}: expected exact prepared batch of validated lesson objects for Days ${expected[0]}–${expected.at(-1)}`);
-  for(const lesson of batch.days){
-    const filename=`day-${String(lesson.day).padStart(2,'0')}.json`;
-    fs.writeFileSync(path.join(live,filename),JSON.stringify(lesson,null,2)+'\n');
-    storedDays.add(lesson.day);
+import {currentISTDate, RELEASE_DATES, releaseDateFor, roadmap} from '../src/roadmap.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const queue = path.join(root, 'content/queue');
+const live = path.join(root, 'content/live');
+const catalogPath = path.join(live, 'catalog.json');
+const dateArg = process.argv.find(arg => arg.startsWith('--date='));
+const today = dateArg ? dateArg.slice(7) : currentISTDate();
+const parsedDate = new Date(today + 'T00:00:00Z');
+if (!/^\d{4}-\d{2}-\d{2}$/.test(today) || Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== today) {
+  throw new Error(`Invalid date: ${today}`);
+}
+
+const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+const released = new Set(catalog.releasedDays);
+const batches = [];
+
+for (const [index, releaseDate] of RELEASE_DATES.entries()) {
+  if (releaseDate > today) break;
+  const expected = roadmap.map(({day}) => day).filter(day => releaseDateFor(day) === releaseDate);
+  if (expected.every(day => released.has(day))) continue;
+
+  const source = path.join(queue, `${releaseDate}.json`);
+  if (!fs.existsSync(source)) {
+    console.log(`Waiting for reviewed Days ${expected[0]}–${expected.at(-1)} in content/queue/${releaseDate}.json.`);
+    break;
   }
-  catalog.lastReleaseDate=publishOn;
-  console.log(`Published Days ${expected[0]}–${expected.at(-1)} from prepared material.`);
+
+  const batch = JSON.parse(fs.readFileSync(source, 'utf8'));
+  if (batch.schemaVersion !== 1 || batch.batch !== index + 1 || batch.releaseDateIST !== releaseDate ||
+      !Array.isArray(batch.days) || batch.days.length !== expected.length ||
+      batch.days.some((lesson, i) => lesson?.day !== expected[i] || lesson.quiz?.length !== 5 ||
+        !Array.isArray(lesson.quiz) || !Array.isArray(lesson.tasks) || lesson.tasks.length === 0)) {
+    throw new Error(`Invalid batch ${releaseDate}: expected complete lessons for Days ${expected[0]}–${expected.at(-1)}`);
+  }
+  batches.push(batch);
 }
-catalog.releasedDays=[...storedDays].sort((a,b)=>a-b);
-if(today<=end){
- const courseDay=Math.max(0,Math.min(20,Math.floor((Date.parse(today+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)+1));
- const status={dateIST:today,courseDay,note:'Daily schedule marker; lesson publishing requires a prepared reviewed batch.'};
- fs.writeFileSync(path.join(live,'day-status.json'),JSON.stringify(status,null,2)+'\n');
+
+// Validate every selected batch before writing lesson files. The catalog is
+// replaced last so a retry can finish if an earlier write was interrupted.
+for (const batch of batches) {
+  for (const lesson of batch.days) {
+    if (released.has(lesson.day)) continue;
+    const filename = `day-${String(lesson.day).padStart(2, '0')}.json`;
+    fs.writeFileSync(path.join(live, filename), JSON.stringify(lesson, null, 2) + '\n');
+    released.add(lesson.day);
+  }
+  console.log(`Published Days ${batch.days[0].day}–${batch.days.at(-1).day}.`);
 }
-if(catalog.lastReleaseDate){catalog.updatedAtIST=today;}
-fs.writeFileSync(catalogPath,JSON.stringify(catalog,null,2)+'\n');
-console.log(`Release status: ${catalog.releasedDays.length}/20 days published on ${today}.`);
+
+if (batches.length) {
+  catalog.releasedDays = [...released].sort((a, b) => a - b);
+  catalog.lastReleaseDate = today;
+  catalog.updatedAtIST = today;
+  delete catalog.notes;
+  const temporaryCatalog = catalogPath + '.tmp';
+  fs.writeFileSync(temporaryCatalog, JSON.stringify(catalog, null, 2) + '\n');
+  fs.renameSync(temporaryCatalog, catalogPath);
+}
+console.log(`Release status: ${released.size}/${roadmap.length} days published on ${today}.`);
