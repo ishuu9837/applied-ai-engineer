@@ -4,11 +4,11 @@
 
 A free, browser-based **20-day / 120-hour Applied AI Engineering learning experience** with hands-on missions, coding exercises, projects, quizzes, progress tracking and XP-based achievements.
 
-The site combines a cinematic, animated space-themed landing page with an interactive learning workspace. It is a static web application: **no login, account, backend API or database required**.
+The site combines a space-themed landing page with an interactive learning workspace. It is a static web application: **no login, account, backend API or database required**.
 
 ## What's inside
 
-- **Landing page:** animated space background, responsive navigation and a **Start learning** button.
+- **Landing page:** space artwork, lesson previews, responsive navigation and a **Start learning** button.
 - **Mission dashboard:** overview of your learning sprint, available lessons and progress.
 - **20-day roadmap:** structured AI engineering curriculum with staged releases.
 - **Hands-on learning:** lesson concepts, exercises, hints, reference material and project challenges.
@@ -65,7 +65,7 @@ There are no Cloudflare Worker, Wrangler, Vercel, D1, R2 or server-side authenti
 
 ### External landing-page assets
 
-The landing page references a remotely hosted background video and fallback poster. They are **not bundled in the repository**; if the remote host becomes unavailable, the animated artwork may not load. The Inter font is also requested externally, with local fallback fonts.
+The landing page uses a remotely hosted illustration behind the lesson previews. The preview links and background remain usable if the illustration is unavailable.
 
 ## Lesson publishing
 
@@ -90,7 +90,7 @@ No registration or login is required. Progress, notes, quiz results and XP-relat
 - Clearing site data can permanently remove local progress.
 - Use **Settings → Export JSON backup** to download a copy of your progress.
 - The site is a self-guided learning environment, **not** a server-verified assessment platform.
-- Remote video and font providers may receive normal browser requests when their assets load; do not interpret the absence of a custom tracking system as a guarantee of zero third-party requests.
+- The remote image host may receive normal browser requests when the illustration loads; do not interpret the absence of a custom tracking system as a guarantee of zero third-party requests.
 
 ## Repository layout
 
