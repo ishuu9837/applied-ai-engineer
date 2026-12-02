@@ -1,0 +1,252 @@
+{
+  "day": 6,
+  "title": "Features & honest baselines",
+  "tagline": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+  "outcome": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Local Python 3",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.python.org/3/tutorial/"
+  },
+  "diagram": [
+    "Timestamped rows",
+    "Chronological split",
+    "Baseline predictions",
+    "Holdout metrics"
+  ],
+  "concepts": [
+    {
+      "title": "Prediction time",
+      "body": "A feature must be available at the moment of scoring.",
+      "deep": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature.",
+      "mentalModel": "Write an as-of time for the amount, days overdue and final payment fields.",
+      "exercise": "Apply this idea to the fixture in day06.py. Write an as-of time for the amount, days overdue and final payment fields.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Chronological holdout",
+      "body": "Split rows by time before fitting or tuning any transformation.",
+      "deep": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use.",
+      "mentalModel": "Put the first four fixture rows in development and evaluate on the last four.",
+      "exercise": "Apply this idea to the fixture in day06.py. Put the first four fixture rows in development and evaluate on the last four.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Simple baselines",
+      "body": "Compare a transparent rule with an all-negative baseline using the same labeled rows.",
+      "deep": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible.",
+      "mentalModel": "Report a false positive and false negative separately.",
+      "exercise": "Apply this idea to the fixture in day06.py. Report a false positive and false negative separately.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Prediction time",
+      "explanation": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature.",
+      "example": "Write an as-of time for the amount, days overdue and final payment fields."
+    },
+    {
+      "title": "Chronological holdout",
+      "explanation": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use.",
+      "example": "Put the first four fixture rows in development and evaluate on the last four."
+    },
+    {
+      "title": "Simple baselines",
+      "explanation": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible.",
+      "example": "Report a false positive and false negative separately."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Features & honest baselines baseline",
+      "detail": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Add a future-looking feature and explain why the resulting score is invalid even if it improves."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Recalculate precision and recall from the confusion counts and explain zero denominators."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d6a",
+      "title": "Implement the Features & honest baselines baseline",
+      "minutes": 90,
+      "brief": "Build an invoice-risk baseline and compare it against a constant predictor on a chronological holdout.",
+      "deliverable": "day06.py, baseline output and documented input contract.",
+      "hints": [
+        "Prediction time is the starting point.",
+        "Write an as-of time for the amount, days overdue and final payment fields.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "def counts(labels, predictions):\n    assert len(labels) == len(predictions)\n    pairs = list(zip(labels, predictions))\n    return tuple(pairs.count(pair) for pair in [(0, 0), (0, 1), (1, 0), (1, 1)])\n\nholdout = [(8, 0), (31, 1), (12, 1), (43, 0)]\nlabels = [label for _, label in holdout]\nprint(counts(labels, [0] * len(labels)))\nprint(counts(labels, [int(days >= 30) for days, _ in holdout]))\n",
+        "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)",
+        "run": "Save as day06.py and run python3 day06.py."
+      }
+    },
+    {
+      "id": "d6b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Add a future-looking feature and explain why the resulting score is invalid even if it improves.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Chronological holdout gives you a failure to reason about.",
+        "Put the first four fixture rows in development and evaluate on the last four.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day06.py\").items() if not k.startswith(\"__\")})\n\nassert counts([1], [0]) == (0, 0, 1, 0)\nprint(\"Check passed\")\n",
+        "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)\nCheck passed",
+        "run": "Save as edge.py next to day06.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d6c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Recalculate precision and recall from the confusion counts and explain zero denominators.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Simple baselines is the measure of this stage.",
+        "Report a false positive and false negative separately.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day06.py\").items() if not k.startswith(\"__\")})\n\n_, fp, fn, tp = counts([0, 1, 1], [1, 1, 0])\nassert tp / (tp + fp) == tp / (tp + fn) == 0.5\nprint(\"Check passed\")\n",
+        "expected": "(2, 0, 2, 0)\n(1, 1, 1, 1)\nCheck passed",
+        "run": "Save as verify.py next to day06.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Add a future-looking feature and explain why the resulting score is invalid even if it improves.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "Which feature would leak the invoice outcome?",
+      "choices": [
+        "Amount known at scoring",
+        "Current days overdue",
+        "Final payment confirmation",
+        "Known invoice currency"
+      ],
+      "answer": 2,
+      "explanation": "A feature must be available at the moment of scoring. For an invoice, days outstanding can be known then. A subsequent payment confirmation belongs in label construction and would leak future information if used as a feature."
+    },
+    {
+      "question": "Where should final performance be measured on time-ordered data?",
+      "choices": [
+        "On the same rows used for tuning",
+        "On the first training batch",
+        "On a sample picked after inspecting errors",
+        "On untouched rows later than the development data"
+      ],
+      "answer": 3,
+      "explanation": "Split rows by time before fitting or tuning any transformation. Older rows can inform settings. Save later rows for post-selection evaluation so every prediction simulates the information boundary it will face in use."
+    },
+    {
+      "question": "What makes a rule-vs-constant comparison fair?",
+      "choices": [
+        "Score both on the same labeled holdout",
+        "Give each method a different holdout",
+        "Tune both against test outcomes",
+        "Compare rule recall to constant accuracy"
+      ],
+      "answer": 0,
+      "explanation": "Compare a transparent rule with an all-negative baseline using the same labeled rows. Precision and recall communicate different failure costs. Record the confusion matrix to keep the denominators visible."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Record only the result",
+        "Keep the changed fixture and the expected result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "A sample pasted as a real run",
+        "Actual output, setup and a limitation",
+        "A screenshot without context"
+      ],
+      "answer": 2,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Write an as-of time for the amount, days overdue and final payment fields.",
+    "Put the first four fixture rows in development and evaluate on the last four.",
+    "Report a false positive and false negative separately."
+  ],
+  "interview": [
+    "Explain how prediction time affected your work. Write an as-of time for the amount, days overdue and final payment fields.",
+    "Explain how chronological holdout affected your work. Put the first four fixture rows in development and evaluate on the last four.",
+    "Explain how simple baselines affected your work. Report a false positive and false negative separately."
+  ],
+  "ship": [
+    "Commit day06.py, edge.py and verify.py with your extension.",
+    "Recalculate precision and recall from the confusion counts and explain zero denominators.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

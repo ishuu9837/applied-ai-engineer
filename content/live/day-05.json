@@ -1,0 +1,252 @@
+{
+  "day": 5,
+  "title": "Delta, quality & medallion",
+  "tagline": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+  "outcome": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Delta Lake",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.delta.io/latest/quick-start.html"
+  },
+  "diagram": [
+    "Bronze raw rows",
+    "Silver validation",
+    "Quarantine and clean rows",
+    "Gold totals"
+  ],
+  "concepts": [
+    {
+      "title": "Medallion layers",
+      "body": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold.",
+      "deep": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source.",
+      "mentalModel": "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+      "exercise": "Apply this idea to the fixture in day05.py. Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Quality checks",
+      "body": "Define which conditions make a row invalid and attach a reason to each rejection.",
+      "deep": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch.",
+      "mentalModel": "The reference checks amount and identity separately and reconciles counts.",
+      "exercise": "Apply this idea to the fixture in day05.py. The reference checks amount and identity separately and reconciles counts.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Delta transaction history",
+      "body": "A Delta table records committed changes in a transaction log.",
+      "deep": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write.",
+      "mentalModel": "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+      "exercise": "Apply this idea to the fixture in day05.py. Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Medallion layers",
+      "explanation": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source.",
+      "example": "Keep invoice 2 in bronze even when its negative amount puts it in quarantine."
+    },
+    {
+      "title": "Quality checks",
+      "explanation": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch.",
+      "example": "The reference checks amount and identity separately and reconciles counts."
+    },
+    {
+      "title": "Delta transaction history",
+      "explanation": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write.",
+      "example": "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Delta, quality & medallion baseline",
+      "detail": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Change a numeric field to text and inspect whether coercion is part of your contract."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Add duplicate invoice detection without discarding the first valid row."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d5a",
+      "title": "Implement the Delta, quality & medallion baseline",
+      "minutes": 90,
+      "brief": "Build a raw-to-clean-to-summary data flow with quarantined rows and a reconciliation report.",
+      "deliverable": "day05.py, baseline output and documented input contract.",
+      "hints": [
+        "Medallion layers is the starting point.",
+        "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "def split_quality(rows):\n    valid, rejected = [], []\n    for invoice, amount in rows:\n        if not invoice or type(amount) is not int or amount < 0:\n            rejected.append((invoice, amount, \"invalid identity or amount\"))\n        else:\n            valid.append((invoice, amount))\n    return valid, rejected\n\nrows = [(\"i1\", 20), (\"i2\", -5), (\"i3\", 10)]\ngood, bad = split_quality(rows)\nassert len(rows) == len(good) + len(bad)\nprint(len(good), len(bad), sum(amount for _, amount in good))\n",
+        "expected": "2 1 30",
+        "run": "Save as day05.py and run python3 day05.py."
+      }
+    },
+    {
+      "id": "d5b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Change a numeric field to text and inspect whether coercion is part of your contract.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Quality checks gives you a failure to reason about.",
+        "The reference checks amount and identity separately and reconciles counts.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day05.py\").items() if not k.startswith(\"__\")})\n\nassert not split_quality([(\"i4\", \"10\")])[0]\nprint(\"Check passed\")\n",
+        "expected": "2 1 30\nCheck passed",
+        "run": "Save as edge.py next to day05.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d5c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Add duplicate invoice detection without discarding the first valid row.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Delta transaction history is the measure of this stage.",
+        "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day05.py\").items() if not k.startswith(\"__\")})\n\nrows = [(\"i1\", 20), (\"i1\", 20), (\"i2\", 12)]\nunique = dict(reversed(rows))\nassert sum(amount for _, amount in split_quality(unique.items())[0]) == 32\nprint(\"Check passed\")\n",
+        "expected": "2 1 30\nCheck passed",
+        "run": "Save as verify.py next to day05.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Change a numeric field to text and inspect whether coercion is part of your contract.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "Where should the original rejected row be retained?",
+      "choices": [
+        "Gold summary only",
+        "Bronze",
+        "A dashboard metric only",
+        "A temporary Spark plan"
+      ],
+      "answer": 1,
+      "explanation": "Keep raw rows in bronze for reproducibility, validate them into a typed silver table, and build use-case aggregates in gold. A bronze copy lets you reproduce a new silver policy without re-requesting the original source."
+    },
+    {
+      "question": "What reconciles an input batch?",
+      "choices": [
+        "Gold rows equal raw invoices",
+        "Rejected rows are always zero",
+        "Accepted plus rejected count equals input count",
+        "All silver rows have the same customer"
+      ],
+      "answer": 2,
+      "explanation": "Define which conditions make a row invalid and attach a reason to each rejection. Keep source, accepted and rejected counts so silent omissions are visible and you can reconcile the entire batch."
+    },
+    {
+      "question": "Which artifact helps trace a Delta table change?",
+      "choices": [
+        "A renamed notebook tab",
+        "The driver hostname alone",
+        "The aggregate row count by itself",
+        "Transaction history and table versions"
+      ],
+      "answer": 3,
+      "explanation": "A Delta table records committed changes in a transaction log. Table versions help trace a bad upstream load. In a Spark environment with Delta support, write versioned silver and inspect history after a second controlled write."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Keep the changed fixture and the expected result",
+        "Record only the result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 0,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "Actual output, setup and a limitation",
+        "A sample pasted as a real run",
+        "A screenshot without context"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+    "The reference checks amount and identity separately and reconciles counts.",
+    "Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+  ],
+  "interview": [
+    "Explain how medallion layers affected your work. Keep invoice 2 in bronze even when its negative amount puts it in quarantine.",
+    "Explain how quality checks affected your work. The reference checks amount and identity separately and reconciles counts.",
+    "Explain how delta transaction history affected your work. Run DESCRIBE HISTORY on a disposable Delta table if you have a suitable environment."
+  ],
+  "ship": [
+    "Commit day05.py, edge.py and verify.py with your extension.",
+    "Add duplicate invoice detection without discarding the first valid row.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

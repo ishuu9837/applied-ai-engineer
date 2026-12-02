@@ -1,0 +1,252 @@
+{
+  "day": 13,
+  "title": "Evaluation harness",
+  "tagline": "Create a small labeled support fixture suite and report answer and citation correctness separately.",
+  "outcome": "Create a small labeled support fixture suite and report answer and citation correctness separately.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Local Python 3",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.python.org/3/tutorial/"
+  },
+  "diagram": [
+    "Labeled queries",
+    "System outputs",
+    "Metric rules",
+    "Per-case report"
+  ],
+  "concepts": [
+    {
+      "title": "Test-set design",
+      "body": "Include common queries, ambiguous queries and unanswerable queries.",
+      "deep": "Include common queries, ambiguous queries and unanswerable queries. Store reference intent, answerability or source IDs as separate fields. Keep a frozen set for comparison so edits to the benchmark do not masquerade as system improvements.",
+      "mentalModel": "Create one expected abstention alongside two answerable tasks.",
+      "exercise": "Apply this idea to the fixture in day13.py. Create one expected abstention alongside two answerable tasks.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Citation and answer metrics",
+      "body": "An exact answer and a supporting citation measure different things.",
+      "deep": "An exact answer and a supporting citation measure different things. A system can produce the correct short answer by guessing and still cite irrelevant evidence. Report separate scores using explicit comparison rules and a stated denominator.",
+      "mentalModel": "Track a correct answer with a wrong cited source.",
+      "exercise": "Apply this idea to the fixture in day13.py. Track a correct answer with a wrong cited source.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Error buckets",
+      "body": "Aggregate scores describe the benchmark but do not identify what to repair.",
+      "deep": "Aggregate scores describe the benchmark but do not identify what to repair. Group case failures by cause, such as retrieval miss, generation error, and unsupported citation. Keep the raw inputs and outputs for review.",
+      "mentalModel": "Hand-label each failure in the starter fixture.",
+      "exercise": "Apply this idea to the fixture in day13.py. Hand-label each failure in the starter fixture.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Test-set design",
+      "explanation": "Include common queries, ambiguous queries and unanswerable queries. Store reference intent, answerability or source IDs as separate fields. Keep a frozen set for comparison so edits to the benchmark do not masquerade as system improvements.",
+      "example": "Create one expected abstention alongside two answerable tasks."
+    },
+    {
+      "title": "Citation and answer metrics",
+      "explanation": "An exact answer and a supporting citation measure different things. A system can produce the correct short answer by guessing and still cite irrelevant evidence. Report separate scores using explicit comparison rules and a stated denominator.",
+      "example": "Track a correct answer with a wrong cited source."
+    },
+    {
+      "title": "Error buckets",
+      "explanation": "Aggregate scores describe the benchmark but do not identify what to repair. Group case failures by cause, such as retrieval miss, generation error, and unsupported citation. Keep the raw inputs and outputs for review.",
+      "example": "Hand-label each failure in the starter fixture."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the Evaluation harness baseline",
+      "detail": "Create a small labeled support fixture suite and report answer and citation correctness separately."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Remove abstention examples and explain which failure class the new score would hide."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Compare two frozen prediction sets and report a disagreement table before selecting a winner."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d13a",
+      "title": "Implement the Evaluation harness baseline",
+      "minutes": 90,
+      "brief": "Create a small labeled support fixture suite and report answer and citation correctness separately.",
+      "deliverable": "day13.py, baseline output and documented input contract.",
+      "hints": [
+        "Test-set design is the starting point.",
+        "Create one expected abstention alongside two answerable tasks.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "def evaluate(cases):\n    answer_ok = sum(expected == actual for expected, actual, _, _ in cases)\n    source_ok = sum(expected == actual for _, _, expected, actual in cases)\n    return answer_ok, source_ok, len(cases)\n\ncases = [(\"refund\", \"refund\", \"p1\", \"p2\"),\n         (None, None, None, None),\n         (\"shipping\", \"other\", \"p3\", \"p3\")]\nprint(evaluate(cases))\n",
+        "expected": "(2, 2, 3)",
+        "run": "Save as day13.py and run python3 day13.py."
+      }
+    },
+    {
+      "id": "d13b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Remove abstention examples and explain which failure class the new score would hide.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Citation and answer metrics gives you a failure to reason about.",
+        "Track a correct answer with a wrong cited source.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day13.py\").items() if not k.startswith(\"__\")})\n\nassert evaluate([(None, \"guessed\", None, \"unrelated\")]) == (0, 0, 1)\nprint(\"Check passed\")\n",
+        "expected": "(2, 2, 3)\nCheck passed",
+        "run": "Save as edge.py next to day13.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d13c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Compare two frozen prediction sets and report a disagreement table before selecting a winner.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Error buckets is the measure of this stage.",
+        "Hand-label each failure in the starter fixture.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day13.py\").items() if not k.startswith(\"__\")})\n\nold, new = evaluate(cases), evaluate([(\"refund\", \"refund\", \"p1\", \"p1\"), *cases[1:]])\nassert new[0] - old[0] == 0 and new[1] - old[1] == 1\nprint(\"Check passed\")\n",
+        "expected": "(2, 2, 3)\nCheck passed",
+        "run": "Save as verify.py next to day13.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Remove abstention examples and explain which failure class the new score would hide.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "Which test belongs alongside common answerable queries?",
+      "choices": [
+        "Only variations selected after viewing predictions",
+        "An intentionally unanswerable query",
+        "A duplicated success example",
+        "A case without an expected outcome"
+      ],
+      "answer": 1,
+      "explanation": "Include common queries, ambiguous queries and unanswerable queries. Store reference intent, answerability or source IDs as separate fields. Keep a frozen set for comparison so edits to the benchmark do not masquerade as system improvements."
+    },
+    {
+      "question": "How should a correct answer with a wrong citation score?",
+      "choices": [
+        "Both pass",
+        "Both fail automatically",
+        "Answer passes and citation fails",
+        "Citation passes and answer fails"
+      ],
+      "answer": 2,
+      "explanation": "An exact answer and a supporting citation measure different things. A system can produce the correct short answer by guessing and still cite irrelevant evidence. Report separate scores using explicit comparison rules and a stated denominator."
+    },
+    {
+      "question": "What helps identify what to repair?",
+      "choices": [
+        "Only the mean score",
+        "Total run time by itself",
+        "The model name in isolation",
+        "Per-case failure buckets"
+      ],
+      "answer": 3,
+      "explanation": "Aggregate scores describe the benchmark but do not identify what to repair. Group case failures by cause, such as retrieval miss, generation error, and unsupported citation. Keep the raw inputs and outputs for review."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Keep the changed fixture and the expected result",
+        "Record only the result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 0,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "Actual output, setup and a limitation",
+        "A sample pasted as a real run",
+        "A screenshot without context"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Create one expected abstention alongside two answerable tasks.",
+    "Track a correct answer with a wrong cited source.",
+    "Hand-label each failure in the starter fixture."
+  ],
+  "interview": [
+    "Explain how test-set design affected your work. Create one expected abstention alongside two answerable tasks.",
+    "Explain how citation and answer metrics affected your work. Track a correct answer with a wrong cited source.",
+    "Explain how error buckets affected your work. Hand-label each failure in the starter fixture."
+  ],
+  "ship": [
+    "Commit day13.py, edge.py and verify.py with your extension.",
+    "Compare two frozen prediction sets and report a disagreement table before selecting a winner.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "day": 11,
+  "title": "RAG fundamentals",
+  "tagline": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+  "outcome": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Local Python 3",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.python.org/3/tutorial/"
+  },
+  "diagram": [
+    "Policy chunks",
+    "Token match",
+    "Evidence selection",
+    "Cited answer or abstention"
+  ],
+  "concepts": [
+    {
+      "title": "Chunking",
+      "body": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning.",
+      "deep": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step.",
+      "mentalModel": "Use separate chunks for refund eligibility and delivery timing.",
+      "exercise": "Apply this idea to the fixture in day11.py. Use separate chunks for refund eligibility and delivery timing.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Grounding",
+      "body": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected.",
+      "deep": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim.",
+      "mentalModel": "Quote the selected fixture excerpt verbatim in the starter exercise.",
+      "exercise": "Apply this idea to the fixture in day11.py. Quote the selected fixture excerpt verbatim in the starter exercise.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Abstention",
+      "body": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough.",
+      "deep": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation.",
+      "mentalModel": "Compare refund questions with an unrelated weather question.",
+      "exercise": "Apply this idea to the fixture in day11.py. Compare refund questions with an unrelated weather question.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Chunking",
+      "explanation": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step.",
+      "example": "Use separate chunks for refund eligibility and delivery timing."
+    },
+    {
+      "title": "Grounding",
+      "explanation": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim.",
+      "example": "Quote the selected fixture excerpt verbatim in the starter exercise."
+    },
+    {
+      "title": "Abstention",
+      "explanation": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation.",
+      "example": "Compare refund questions with an unrelated weather question."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the RAG fundamentals baseline",
+      "detail": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Add an unanswerable fixture and compare citations before and after changing the evidence threshold."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d11a",
+      "title": "Implement the RAG fundamentals baseline",
+      "minutes": 90,
+      "brief": "Retrieve a relevant policy excerpt and return a source ID or an explicit abstention.",
+      "deliverable": "day11.py, baseline output and documented input contract.",
+      "hints": [
+        "Chunking is the starting point.",
+        "Use separate chunks for refund eligibility and delivery timing.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "import re\n\ndef terms(text):\n    return set(re.findall(r\"[a-z]+\", text.lower()))\n\ndef retrieve(question, chunks):\n    query = terms(question)\n    best = max(chunks, key=lambda row: len(query & terms(row[1])), default=None)\n    return best if best and query & terms(best[1]) else None\n\nchunks = [(\"returns\", \"Refund requests within thirty days\"), (\"shipping\", \"Delivery takes five days\")]\nprint(retrieve(\"refund deadline\", chunks))\nprint(retrieve(\"weather tomorrow\", chunks))\n",
+        "expected": "('returns', 'Refund requests within thirty days')\nNone",
+        "run": "Save as day11.py and run python3 day11.py."
+      }
+    },
+    {
+      "id": "d11b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Grounding gives you a failure to reason about.",
+        "Quote the selected fixture excerpt verbatim in the starter exercise.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day11.py\").items() if not k.startswith(\"__\")})\n\nassert retrieve(\"weather tomorrow\", chunks) is None\nprint(\"Check passed\")\n",
+        "expected": "('returns', 'Refund requests within thirty days')\nNone\nCheck passed",
+        "run": "Save as edge.py next to day11.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d11c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Add an unanswerable fixture and compare citations before and after changing the evidence threshold.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Abstention is the measure of this stage.",
+        "Compare refund questions with an unrelated weather question.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day11.py\").items() if not k.startswith(\"__\")})\n\ndef supported(question, minimum):\n    result = retrieve(question, chunks)\n    return result[0] if result and len(terms(question) & terms(result[1])) >= minimum else None\nassert supported(\"refund window\", 1) == \"returns\"\nassert supported(\"refund window\", 2) is None\nprint(\"Check passed\")\n",
+        "expected": "('returns', 'Refund requests within thirty days')\nNone\nCheck passed",
+        "run": "Save as verify.py next to day11.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Add overlap from an irrelevant policy heading and inspect whether the evidence threshold is still adequate.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "What makes a chunk useful as evidence?",
+      "choices": [
+        "It contains only the source title",
+        "It combines all unrelated policies",
+        "It has no identifier",
+        "It preserves the context needed to support the claim"
+      ],
+      "answer": 3,
+      "explanation": "Keep evidence chunks small enough to retrieve directly while preserving the context that determines meaning. Attach stable source IDs, then record which IDs were available to the answer step."
+    },
+    {
+      "question": "When is a citation useful?",
+      "choices": [
+        "When the cited excerpt supports the actual claim",
+        "Whenever a source ID exists",
+        "Whenever its URL is long",
+        "Only when no excerpt is available"
+      ],
+      "answer": 0,
+      "explanation": "A retrieval-augmented answer should derive its claims from evidence the retriever actually selected. Presenting an ID gives readers a way to inspect the source, but a citation is useful only if the excerpt supports the claim."
+    },
+    {
+      "question": "What should happen without evidence?",
+      "choices": [
+        "Pick a random source",
+        "Return an explicit abstention",
+        "Claim the closest text supports the answer",
+        "Hide the result state"
+      ],
+      "answer": 1,
+      "explanation": "Return an explicit insufficient-evidence state when none of the snippets matches the question strongly enough. Abstention is a product decision: give the caller a predictable fallback and record the triggering condition for evaluation."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Record only the result",
+        "Change several inputs at once",
+        "Keep the changed fixture and the expected result",
+        "Remove assertions"
+      ],
+      "answer": 2,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "A sample pasted as a real run",
+        "A screenshot without context",
+        "Actual output, setup and a limitation"
+      ],
+      "answer": 3,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Use separate chunks for refund eligibility and delivery timing.",
+    "Quote the selected fixture excerpt verbatim in the starter exercise.",
+    "Compare refund questions with an unrelated weather question."
+  ],
+  "interview": [
+    "Explain how chunking affected your work. Use separate chunks for refund eligibility and delivery timing.",
+    "Explain how grounding affected your work. Quote the selected fixture excerpt verbatim in the starter exercise.",
+    "Explain how abstention affected your work. Compare refund questions with an unrelated weather question."
+  ],
+  "ship": [
+    "Commit day11.py, edge.py and verify.py with your extension.",
+    "Add an unanswerable fixture and compare citations before and after changing the evidence threshold.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}

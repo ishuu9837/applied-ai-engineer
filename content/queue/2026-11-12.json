@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "batch": 7,
+  "releaseDateIST": "2026-11-12",
+  "days": [
+    {
+      "day": 19,
+      "title": "FDE customer simulation",
+      "tagline": "Turn an ambiguous customer request into a ranked scope and measurable acceptance criteria.",
+      "outcome": "Turn an ambiguous customer request into a ranked scope and measurable acceptance criteria.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Discovery",
+        "Constraints",
+        "Prioritized requirements",
+        "Acceptance checklist"
+      ],
+      "concepts": [
+        {
+          "title": "Discovery questions",
+          "body": "Ask who performs the workflow, what constitutes a successful outcome, and how current failures are measured.",
+          "deep": "Ask who performs the workflow, what constitutes a successful outcome, and how current failures are measured. Identify the initial users, any required integrations and data access boundaries before proposing automation.",
+          "mentalModel": "Ask support staff what counts as resolved and how they record escalations.",
+          "exercise": "Apply this idea to the fixture in day19.py. Ask support staff what counts as resolved and how they record escalations.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Acceptance criteria",
+          "body": "Translate an ambiguous request into an observable condition with a sample, threshold and time window.",
+          "deep": "Translate an ambiguous request into an observable condition with a sample, threshold and time window. Keep the baseline and measurement method in the same document so a stakeholder can reproduce the result.",
+          "mentalModel": "Agree on citation correctness across a frozen policy fixture suite.",
+          "exercise": "Apply this idea to the fixture in day19.py. Agree on citation correctness across a frozen policy fixture suite.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Scope tradeoffs",
+          "body": "Rank requests by expected value, risk and implementation effort.",
+          "deep": "Rank requests by expected value, risk and implementation effort. Validate assumptions with the customer and state which measurements would cause you to revise your priority choices.",
+          "mentalModel": "Compare search speed with evidence correctness for a support pilot.",
+          "exercise": "Apply this idea to the fixture in day19.py. Compare search speed with evidence correctness for a support pilot.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Discovery questions",
+          "explanation": "Ask who performs the workflow, what constitutes a successful outcome, and how current failures are measured. Identify the initial users, any required integrations and data access boundaries before proposing automation.",
+          "example": "Ask support staff what counts as resolved and how they record escalations."
+        },
+        {
+          "title": "Acceptance criteria",
+          "explanation": "Translate an ambiguous request into an observable condition with a sample, threshold and time window. Keep the baseline and measurement method in the same document so a stakeholder can reproduce the result.",
+          "example": "Agree on citation correctness across a frozen policy fixture suite."
+        },
+        {
+          "title": "Scope tradeoffs",
+          "explanation": "Rank requests by expected value, risk and implementation effort. Validate assumptions with the customer and state which measurements would cause you to revise your priority choices.",
+          "example": "Compare search speed with evidence correctness for a support pilot."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the FDE customer simulation baseline",
+          "detail": "Turn an ambiguous customer request into a ranked scope and measurable acceptance criteria."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Change the agreed deadline after prioritizing and write down how the slice changes."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Write a one-page pilot scope with explicit acceptance, escalation, rollback and evidence."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d19a",
+          "title": "Implement the FDE customer simulation baseline",
+          "minutes": 90,
+          "brief": "Turn an ambiguous customer request into a ranked scope and measurable acceptance criteria.",
+          "deliverable": "day19.py, baseline output and documented input contract.",
+          "hints": [
+            "Discovery questions is the starting point.",
+            "Ask support staff what counts as resolved and how they record escalations.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "def priority(features):\n    return sorted(features, key=lambda row: (-(row[1] / row[2]), row[0]))\n\nfeatures = [(\"citation checks\", 8, 2), (\"dashboard themes\", 2, 2),\n            (\"handoff button\", 6, 3)]\nprint([name for name, _, _ in priority(features)])\n",
+            "expected": "['citation checks', 'handoff button', 'dashboard themes']",
+            "run": "Save as day19.py and run python3 day19.py."
+          }
+        },
+        {
+          "id": "d19b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Change the agreed deadline after prioritizing and write down how the slice changes.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Acceptance criteria gives you a failure to reason about.",
+            "Agree on citation correctness across a frozen policy fixture suite.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day19.py\").items() if not k.startswith(\"__\")})\n\nassert priority([(\"long feature\", 2, 4), (\"quick fix\", 2, 1)])[0][0] == \"quick fix\"\nprint(\"Check passed\")\n",
+            "expected": "['citation checks', 'handoff button', 'dashboard themes']\nCheck passed",
+            "run": "Save as edge.py next to day19.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d19c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Write a one-page pilot scope with explicit acceptance, escalation, rollback and evidence.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Scope tradeoffs is the measure of this stage.",
+            "Compare search speed with evidence correctness for a support pilot.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day19.py\").items() if not k.startswith(\"__\")})\n\npilot = {\"metric\": \"citation correctness\", \"minimum\": 18, \"sample\": 20, \"rollback\": \"return to manual lookup\"}\nassert 0 < pilot[\"minimum\"] <= pilot[\"sample\"] and pilot[\"rollback\"]\nprint(\"Check passed\")\n",
+            "expected": "['citation checks', 'handoff button', 'dashboard themes']\nCheck passed",
+            "run": "Save as verify.py next to day19.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Change the agreed deadline after prioritizing and write down how the slice changes.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "Which discovery question comes first?",
+          "choices": [
+            "Which dashboard theme should launch first?",
+            "How long should the model name be?",
+            "Which library has the most features?",
+            "Who does the work today and what counts as resolved?"
+          ],
+          "answer": 3,
+          "explanation": "Ask who performs the workflow, what constitutes a successful outcome, and how current failures are measured. Identify the initial users, any required integrations and data access boundaries before proposing automation."
+        },
+        {
+          "question": "Which acceptance check can be repeated?",
+          "choices": [
+            "At least 18 correct sources on a fixed 20-case fixture",
+            "Make citations better",
+            "Ship an impressive demo",
+            "Include enough charts"
+          ],
+          "answer": 0,
+          "explanation": "Translate an ambiguous request into an observable condition with a sample, threshold and time window. Keep the baseline and measurement method in the same document so a stakeholder can reproduce the result."
+        },
+        {
+          "question": "What can justify changing a pilot priority?",
+          "choices": [
+            "A feature has a shorter name",
+            "New evidence changes expected value, risk or effort",
+            "A teammate posts a prettier screenshot",
+            "A README has more headings"
+          ],
+          "answer": 1,
+          "explanation": "Rank requests by expected value, risk and implementation effort. Validate assumptions with the customer and state which measurements would cause you to revise your priority choices."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Keep the changed fixture and the expected result",
+            "Remove assertions"
+          ],
+          "answer": 2,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context",
+            "Actual output, setup and a limitation"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Ask support staff what counts as resolved and how they record escalations.",
+        "Agree on citation correctness across a frozen policy fixture suite.",
+        "Compare search speed with evidence correctness for a support pilot."
+      ],
+      "interview": [
+        "Explain how discovery questions affected your work. Ask support staff what counts as resolved and how they record escalations.",
+        "Explain how acceptance criteria affected your work. Agree on citation correctness across a frozen policy fixture suite.",
+        "Explain how scope tradeoffs affected your work. Compare search speed with evidence correctness for a support pilot."
+      ],
+      "ship": [
+        "Commit day19.py, edge.py and verify.py with your extension.",
+        "Write a one-page pilot scope with explicit acceptance, escalation, rollback and evidence.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    },
+    {
+      "day": 20,
+      "title": "Mock interview + career kit",
+      "tagline": "Produce an interview story, demo runbook and portfolio proof points backed by actual project evidence.",
+      "outcome": "Produce an interview story, demo runbook and portfolio proof points backed by actual project evidence.",
+      "agenda": [
+        {
+          "time": "0:00–1:00",
+          "label": "LEARN",
+          "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+        },
+        {
+          "time": "1:00–4:30",
+          "label": "BUILD",
+          "detail": "Write the core logic yourself, using the four-level hint ladder."
+        },
+        {
+          "time": "4:30–5:00",
+          "label": "BREAK IT",
+          "detail": "Deliberately reproduce one failure and document the fix."
+        },
+        {
+          "time": "5:00–5:30",
+          "label": "REVIEW",
+          "detail": "Five-question quiz, cheat sheet, and three interview questions."
+        },
+        {
+          "time": "5:30–6:00",
+          "label": "SHIP",
+          "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+        }
+      ],
+      "tier": {
+        "name": "Local Python 3",
+        "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      "diagram": [
+        "Project artifacts",
+        "Evidence review",
+        "Interview story and resume bullet",
+        "Mock feedback"
+      ],
+      "concepts": [
+        {
+          "title": "Evidence-backed claims",
+          "body": "A portfolio claim should connect your action to a reviewable artifact and an observed result.",
+          "deep": "A portfolio claim should connect your action to a reviewable artifact and an observed result. Record the method and context used for every metric. Replace placeholders only when you have a score, count or timing you can show.",
+          "mentalModel": "Connect a claim about API validation to your actual test transcript.",
+          "exercise": "Apply this idea to the fixture in day20.py. Connect a claim about API validation to your actual test transcript.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Interview structure",
+          "body": "State the situation and your responsibility briefly.",
+          "deep": "State the situation and your responsibility briefly. Spend most of the answer on your actual decisions, alternatives, tradeoffs and measured result. Close with a limitation or follow-up experiment to demonstrate judgment.",
+          "mentalModel": "Explain one retrieval failure and how you detected and corrected it.",
+          "exercise": "Apply this idea to the fixture in day20.py. Explain one retrieval failure and how you detected and corrected it.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        },
+        {
+          "title": "Demo resilience",
+          "body": "Prepare a short walkthrough and a fallback recording or fixture replay.",
+          "deep": "Prepare a short walkthrough and a fallback recording or fixture replay. Check links and startup commands in a fresh environment. Keep a known example at hand so the demo does not depend on chance or a live provider.",
+          "mentalModel": "Rehearse a three-minute demo with the network unavailable.",
+          "exercise": "Apply this idea to the fixture in day20.py. Rehearse a three-minute demo with the network unavailable.",
+          "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+        }
+      ],
+      "learningPath": [
+        {
+          "title": "Evidence-backed claims",
+          "explanation": "A portfolio claim should connect your action to a reviewable artifact and an observed result. Record the method and context used for every metric. Replace placeholders only when you have a score, count or timing you can show.",
+          "example": "Connect a claim about API validation to your actual test transcript."
+        },
+        {
+          "title": "Interview structure",
+          "explanation": "State the situation and your responsibility briefly. Spend most of the answer on your actual decisions, alternatives, tradeoffs and measured result. Close with a limitation or follow-up experiment to demonstrate judgment.",
+          "example": "Explain one retrieval failure and how you detected and corrected it."
+        },
+        {
+          "title": "Demo resilience",
+          "explanation": "Prepare a short walkthrough and a fallback recording or fixture replay. Check links and startup commands in a fresh environment. Keep a known example at hand so the demo does not depend on chance or a live provider.",
+          "example": "Rehearse a three-minute demo with the network unavailable."
+        }
+      ],
+      "buildPlan": [
+        {
+          "step": 1,
+          "title": "Implement the Mock interview + career kit baseline",
+          "detail": "Produce an interview story, demo runbook and portfolio proof points backed by actual project evidence."
+        },
+        {
+          "step": 2,
+          "title": "Test a failure or boundary case",
+          "detail": "Give a reviewer an unsupported quality claim and ask them to locate the missing measurement."
+        },
+        {
+          "step": 3,
+          "title": "Verify and extend the project",
+          "detail": "Practice a timed mock interview and record one technical correction and one delivery correction."
+        }
+      ],
+      "tasks": [
+        {
+          "id": "d20a",
+          "title": "Implement the Mock interview + career kit baseline",
+          "minutes": 90,
+          "brief": "Produce an interview story, demo runbook and portfolio proof points backed by actual project evidence.",
+          "deliverable": "day20.py, baseline output and documented input contract.",
+          "hints": [
+            "Evidence-backed claims is the starting point.",
+            "Connect a claim about API validation to your actual test transcript.",
+            "Define the input fixture, implement the transformation, then assert one observable property."
+          ],
+          "checks": [
+            "Synthetic input",
+            "Reproducible output",
+            "Clear input contract"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "def missing_evidence(claims):\n    return [claim for claim, evidence in claims if not evidence.strip()]\n\nclaims = [(\"Validated API inputs\", \"ran three documented fixtures\"),\n          (\"Improved latency by 30%\", \"\")]\nprint(missing_evidence(claims))\n",
+            "expected": "['Improved latency by 30%']",
+            "run": "Save as day20.py and run python3 day20.py."
+          }
+        },
+        {
+          "id": "d20b",
+          "title": "Test a failure or boundary case",
+          "minutes": 60,
+          "brief": "Give a reviewer an unsupported quality claim and ask them to locate the missing measurement.",
+          "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+          "hints": [
+            "Interview structure gives you a failure to reason about.",
+            "Explain one retrieval failure and how you detected and corrected it.",
+            "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+          ],
+          "checks": [
+            "One controlled change",
+            "Expected and actual outcomes",
+            "Repeatable check"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day20.py\").items() if not k.startswith(\"__\")})\n\nassert missing_evidence([(\"claim\", \"  \")]) == [\"claim\"]\nprint(\"Check passed\")\n",
+            "expected": "['Improved latency by 30%']\nCheck passed",
+            "run": "Save as edge.py next to day20.py from Lab 1 and run python3 edge.py."
+          }
+        },
+        {
+          "id": "d20c",
+          "title": "Verify and extend the project",
+          "minutes": 60,
+          "brief": "Practice a timed mock interview and record one technical correction and one delivery correction.",
+          "deliverable": "verify.py plus a short README note with the actual result.",
+          "hints": [
+            "Demo resilience is the measure of this stage.",
+            "Rehearse a three-minute demo with the network unavailable.",
+            "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+          ],
+          "checks": [
+            "Actual output",
+            "One limitation",
+            "Reproduction command"
+          ],
+          "reference": {
+            "language": "python",
+            "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day20.py\").items() if not k.startswith(\"__\")})\n\nrunbook = [(\"start service\", \"startup logs\"), (\"send fixture\", \"HTTP response\"), (\"show result\", \"test transcript\")]\nassert missing_evidence(runbook) == []\nprint(\"Check passed\")\n",
+            "expected": "['Improved latency by 30%']\nCheck passed",
+            "run": "Save as verify.py next to day20.py from Lab 1 and run python3 verify.py."
+          }
+        }
+      ],
+      "break": {
+        "title": "Change one assumption",
+        "challenge": "Give a reviewer an unsupported quality claim and ask them to locate the missing measurement.",
+        "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+      },
+      "quiz": [
+        {
+          "question": "What makes a portfolio metric defensible?",
+          "choices": [
+            "A method and artifact supporting the observed result",
+            "A rounded figure with no test run",
+            "A percentage copied from a tutorial",
+            "A large number without a denominator"
+          ],
+          "answer": 0,
+          "explanation": "A portfolio claim should connect your action to a reviewable artifact and an observed result. Record the method and context used for every metric. Replace placeholders only when you have a score, count or timing you can show."
+        },
+        {
+          "question": "What should the interview answer emphasize?",
+          "choices": [
+            "The project title repeated several times",
+            "Your decision, tradeoff and measured result",
+            "A list of every imported package",
+            "Only the final screenshot"
+          ],
+          "answer": 1,
+          "explanation": "State the situation and your responsibility briefly. Spend most of the answer on your actual decisions, alternatives, tradeoffs and measured result. Close with a limitation or follow-up experiment to demonstrate judgment."
+        },
+        {
+          "question": "What keeps a demo usable when a provider is down?",
+          "choices": [
+            "Deleting the only known good fixture",
+            "Making another live request indefinitely",
+            "A prepared fixture replay or recording",
+            "Hiding the startup command"
+          ],
+          "answer": 2,
+          "explanation": "Prepare a short walkthrough and a fallback recording or fixture replay. Check links and startup commands in a fresh environment. Keep a known example at hand so the demo does not depend on chance or a live provider."
+        },
+        {
+          "question": "What makes your edge-case check reproducible?",
+          "choices": [
+            "Record only the result",
+            "Change several inputs at once",
+            "Remove assertions",
+            "Keep the changed fixture and the expected result"
+          ],
+          "answer": 3,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        },
+        {
+          "question": "What belongs in the project evidence?",
+          "choices": [
+            "Actual output, setup and a limitation",
+            "An unmeasured accuracy claim",
+            "A sample pasted as a real run",
+            "A screenshot without context"
+          ],
+          "answer": 0,
+          "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+        }
+      ],
+      "cheatsheet": [
+        "Connect a claim about API validation to your actual test transcript.",
+        "Explain one retrieval failure and how you detected and corrected it.",
+        "Rehearse a three-minute demo with the network unavailable."
+      ],
+      "interview": [
+        "Explain how evidence-backed claims affected your work. Connect a claim about API validation to your actual test transcript.",
+        "Explain how interview structure affected your work. Explain one retrieval failure and how you detected and corrected it.",
+        "Explain how demo resilience affected your work. Rehearse a three-minute demo with the network unavailable."
+      ],
+      "ship": [
+        "Commit day20.py, edge.py and verify.py with your extension.",
+        "Practice a timed mock interview and record one technical correction and one delivery correction.",
+        "Add the actual output, reproduction command and one limitation to the README."
+      ]
+    }
+  ]
+}

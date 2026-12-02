@@ -1,0 +1,252 @@
+{
+  "day": 10,
+  "title": "LLM APIs & structured output",
+  "tagline": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+  "outcome": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+  "agenda": [
+    {
+      "time": "0:00–1:00",
+      "label": "LEARN",
+      "detail": "Concepts, a simple explanation, a deeper explanation, and the architecture sketch."
+    },
+    {
+      "time": "1:00–4:30",
+      "label": "BUILD",
+      "detail": "Write the core logic yourself, using the four-level hint ladder."
+    },
+    {
+      "time": "4:30–5:00",
+      "label": "BREAK IT",
+      "detail": "Deliberately reproduce one failure and document the fix."
+    },
+    {
+      "time": "5:00–5:30",
+      "label": "REVIEW",
+      "detail": "Five-question quiz, cheat sheet, and three interview questions."
+    },
+    {
+      "time": "5:30–6:00",
+      "label": "SHIP",
+      "detail": "Commit changes, add evidence to the README, draft one honest resume bullet."
+    }
+  ],
+  "tier": {
+    "name": "Python JSON",
+    "status": "The reference runs locally with Python 3 and synthetic data. Optional platform exercises have their own requirements.",
+    "url": "https://docs.python.org/3/library/json.html"
+  },
+  "diagram": [
+    "User text",
+    "Provider interface",
+    "Parse JSON",
+    "Validate intent"
+  ],
+  "concepts": [
+    {
+      "title": "Provider boundary",
+      "body": "Treat a provider as an adapter that accepts a request and returns a response or typed failure.",
+      "deep": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter.",
+      "mentalModel": "Pass a fixed local string through the same validator a live adapter would use.",
+      "exercise": "Apply this idea to the fixture in day10.py. Pass a fixed local string through the same validator a live adapter would use.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Structural checks",
+      "body": "Valid JSON can still have the wrong fields or types.",
+      "deep": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape.",
+      "mentalModel": "Send an intent of billing first, then an unknown intent and a list.",
+      "exercise": "Apply this idea to the fixture in day10.py. Send an intent of billing first, then an unknown intent and a list.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    },
+    {
+      "title": "Bounded retries",
+      "body": "Retry only failure categories that may recover, such as a transient connection problem.",
+      "deep": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer.",
+      "mentalModel": "Write separate outcomes for transient provider timeout and a malformed response.",
+      "exercise": "Apply this idea to the fixture in day10.py. Write separate outcomes for transient provider timeout and a malformed response.",
+      "pitfall": "Record which assumptions come from the small fixture before generalizing the result."
+    }
+  ],
+  "learningPath": [
+    {
+      "title": "Provider boundary",
+      "explanation": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter.",
+      "example": "Pass a fixed local string through the same validator a live adapter would use."
+    },
+    {
+      "title": "Structural checks",
+      "explanation": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape.",
+      "example": "Send an intent of billing first, then an unknown intent and a list."
+    },
+    {
+      "title": "Bounded retries",
+      "explanation": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer.",
+      "example": "Write separate outcomes for transient provider timeout and a malformed response."
+    }
+  ],
+  "buildPlan": [
+    {
+      "step": 1,
+      "title": "Implement the LLM APIs & structured output baseline",
+      "detail": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider."
+    },
+    {
+      "step": 2,
+      "title": "Test a failure or boundary case",
+      "detail": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic."
+    },
+    {
+      "step": 3,
+      "title": "Verify and extend the project",
+      "detail": "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "d10a",
+      "title": "Implement the LLM APIs & structured output baseline",
+      "minutes": 90,
+      "brief": "Parse a model-like JSON response into a validated support intent using a deterministic fake provider.",
+      "deliverable": "day10.py, baseline output and documented input contract.",
+      "hints": [
+        "Provider boundary is the starting point.",
+        "Pass a fixed local string through the same validator a live adapter would use.",
+        "Define the input fixture, implement the transformation, then assert one observable property."
+      ],
+      "checks": [
+        "Synthetic input",
+        "Reproducible output",
+        "Clear input contract"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "import json\n\ndef parse_intent(raw):\n    value = json.loads(raw)\n    if not isinstance(value, dict) or set(value) != {\"intent\"}:\n        raise ValueError(\"expected an intent object\")\n    if value[\"intent\"] not in (\"billing\", \"returns\", \"other\"):\n        raise ValueError(\"unsupported intent\")\n    return value[\"intent\"]\n\nprint(parse_intent('{\"intent\":\"billing\"}'))\n",
+        "expected": "billing",
+        "run": "Save as day10.py and run python3 day10.py."
+      }
+    },
+    {
+      "id": "d10b",
+      "title": "Test a failure or boundary case",
+      "minutes": 60,
+      "brief": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic.",
+      "deliverable": "edge.py and a brief diagnosis of the observed behavior.",
+      "hints": [
+        "Structural checks gives you a failure to reason about.",
+        "Send an intent of billing first, then an unknown intent and a list.",
+        "Change one assumption, reproduce the unexpected result, then turn the desired behavior into an assertion."
+      ],
+      "checks": [
+        "One controlled change",
+        "Expected and actual outcomes",
+        "Repeatable check"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day10.py\").items() if not k.startswith(\"__\")})\n\ntry:\n    parse_intent('[\"billing\"]')\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"invalid shape accepted\")\nprint(\"Check passed\")\n",
+        "expected": "billing\nCheck passed",
+        "run": "Save as edge.py next to day10.py from Lab 1 and run python3 edge.py."
+      }
+    },
+    {
+      "id": "d10c",
+      "title": "Verify and extend the project",
+      "minutes": 60,
+      "brief": "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture.",
+      "deliverable": "verify.py plus a short README note with the actual result.",
+      "hints": [
+        "Bounded retries is the measure of this stage.",
+        "Write separate outcomes for transient provider timeout and a malformed response.",
+        "Record a concrete acceptance condition, run both the starter check and your extension, then save the evidence."
+      ],
+      "checks": [
+        "Actual output",
+        "One limitation",
+        "Reproduction command"
+      ],
+      "reference": {
+        "language": "python",
+        "code": "from runpy import run_path\n\nglobals().update({k: v for k, v in run_path(\"day10.py\").items() if not k.startswith(\"__\")})\n\ndef fake_provider(payload):\n    if payload == \"timeout\":\n        raise TimeoutError(\"fixture timeout\")\n    return json.dumps({\"intent\": payload})\nassert parse_intent(fake_provider(\"returns\")) == \"returns\"\nprint(\"Check passed\")\n",
+        "expected": "billing\nCheck passed",
+        "run": "Save as verify.py next to day10.py from Lab 1 and run python3 verify.py."
+      }
+    }
+  ],
+  "break": {
+    "title": "Change one assumption",
+    "challenge": "Pass syntactically valid JSON with the wrong shape and verify it never reaches business logic.",
+    "diagnose": "Save the failing input and observed output. Explain which boundary owns the fix and rerun the test."
+  },
+  "quiz": [
+    {
+      "question": "Why use a fake provider in the lab?",
+      "choices": [
+        "To estimate live provider latency",
+        "To test an account quota",
+        "To exercise a deterministic boundary without credentials",
+        "To establish hosted model accuracy"
+      ],
+      "answer": 2,
+      "explanation": "Treat a provider as an adapter that accepts a request and returns a response or typed failure. A fake provider makes formatting and error-handling tests reproducible without an API key. Keep keys and outbound calls on a server if you add a hosted adapter."
+    },
+    {
+      "question": "Which response should the parser reject?",
+      "choices": [
+        "A JSON object with intent billing",
+        "A JSON object with intent returns",
+        "A JSON object with intent other",
+        "A JSON list where an intent object is required"
+      ],
+      "answer": 3,
+      "explanation": "Valid JSON can still have the wrong fields or types. Validate required keys, allowed values and defaults so downstream routing receives a predictable contract. Select rejection or repair explicitly for each invalid shape."
+    },
+    {
+      "question": "Which issue is a reasonable bounded retry candidate?",
+      "choices": [
+        "A transient connection problem",
+        "A permanently unsupported intent",
+        "A wrong local schema",
+        "A consistently nonexistent tool"
+      ],
+      "answer": 0,
+      "explanation": "Retry only failure categories that may recover, such as a transient connection problem. Keep limits on attempts and total time so a single request does not spend an open-ended amount of compute or block a customer."
+    },
+    {
+      "question": "What makes your edge-case check reproducible?",
+      "choices": [
+        "Record only the result",
+        "Keep the changed fixture and the expected result",
+        "Change several inputs at once",
+        "Remove assertions"
+      ],
+      "answer": 1,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    },
+    {
+      "question": "What belongs in the project evidence?",
+      "choices": [
+        "An unmeasured accuracy claim",
+        "A sample pasted as a real run",
+        "Actual output, setup and a limitation",
+        "A screenshot without context"
+      ],
+      "answer": 2,
+      "explanation": "A result can be interpreted and reproduced when its inputs and assumptions are visible."
+    }
+  ],
+  "cheatsheet": [
+    "Pass a fixed local string through the same validator a live adapter would use.",
+    "Send an intent of billing first, then an unknown intent and a list.",
+    "Write separate outcomes for transient provider timeout and a malformed response."
+  ],
+  "interview": [
+    "Explain how provider boundary affected your work. Pass a fixed local string through the same validator a live adapter would use.",
+    "Explain how structural checks affected your work. Send an intent of billing first, then an unknown intent and a list.",
+    "Explain how bounded retries affected your work. Write separate outcomes for transient provider timeout and a malformed response."
+  ],
+  "ship": [
+    "Commit day10.py, edge.py and verify.py with your extension.",
+    "Wrap the provider in a small adapter and supply two response fixtures and one timeout fixture.",
+    "Add the actual output, reproduction command and one limitation to the README."
+  ]
+}
