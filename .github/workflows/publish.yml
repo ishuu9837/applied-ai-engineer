@@ -1,4 +1,4 @@
-name: Validate and release reviewed learning missions
+name: Build and deploy the academy
 
 on:
   push:
@@ -12,12 +12,16 @@ concurrency:
   group: learning-content-release
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  validate-and-publish:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.publish.outputs.deploy }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -29,7 +33,7 @@ jobs:
           node-version: '22'
       - name: Test source and editorial content
         run: npm test
-      - name: Release up to three reviewed lessons for today's IST date
+      - name: Release due reviewed lesson batches
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run release
       - name: Test and build public-only static files
@@ -37,15 +41,41 @@ jobs:
           npm test
           npm run build
       - name: Commit released mission files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        id: publish
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/live/
-          if ! git diff --cached --quiet; then
-            git commit -m "content: release reviewed mission batch at midnight IST"
-            git push
-          else
-            echo "No new reviewed missions were published."
+          if [ "$EVENT" = "schedule" ] || [ "$EVENT" = "workflow_dispatch" ]; then
+            git add content/live/
+            if ! git diff --cached --quiet; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "content: release reviewed mission batches"
+              git push
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
+          if [ "$EVENT" != "schedule" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload built site
+        if: steps.publish.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
 
+  deploy:
+    if: needs.build.outputs.deploy == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

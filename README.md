@@ -57,6 +57,8 @@ This project is **static-hosting agnostic**. To publish it:
 2. Upload or deploy the generated **`dist/`** directory using a static web host.
 3. Serve `index.html` as the entry point.
 
+For GitHub Pages, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The **Build and deploy the academy** workflow publishes `dist/` on pushes to `main`, manual runs on `main`, and scheduled runs that release new material.
+
 The app uses hash-based routes (`/#/home`, etc.), so these routes do not require server-side rewrites.
 
 There are no Cloudflare Worker, Wrangler, Vercel, D1, R2 or server-side authentication files in the current repository.
