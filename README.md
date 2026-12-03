@@ -8,7 +8,7 @@ The site combines a course landing page with an interactive learning workspace. 
 
 ## What's inside
 
-- **Landing page:** a lab preview, responsive navigation and a **Start learning** button.
+- **Landing page:** a full-viewport background video, responsive navigation and a **Get Started** button.
 - **Mission dashboard:** overview of your learning sprint, available lessons and progress.
 - **20-day roadmap:** structured AI engineering curriculum with staged releases.
 - **Hands-on learning:** lesson concepts, exercises, hints, reference material and project challenges.
@@ -26,7 +26,7 @@ cd applied-ai-engineer
 npm run dev
 ```
 
-Open the local URL printed by the development server. The root URL displays the landing page; **Start learning** enters the academy.
+Open the local URL printed by the development server. The root URL displays the landing page; **Get Started** enters the academy.
 
 | Route | Destination |
 | --- | --- |
@@ -65,7 +65,7 @@ There are no Cloudflare Worker, Wrangler, Vercel, D1, R2 or server-side authenti
 
 ### External landing-page assets
 
-The landing page includes a static API lab preview and links to published lessons.
+The landing page loads its background video and primary display font from external CDNs. It falls back to black and locally bundled Geist Pixel Circle when those assets are unavailable.
 
 ## Lesson publishing
 
@@ -94,7 +94,7 @@ No registration or login is required. Progress, notes, quiz results and XP-relat
 ## Repository layout
 
 ```text
-assets/                 Site styles, landing page styles, favicon
+assets/                 Site styles, academy styles, logo and favicon
 content/live/           Public release catalog and published lessons
 content/queue/          Reviewed lesson batches awaiting publication
 scripts/build.mjs       Static production build
