@@ -65,7 +65,7 @@ There are no Cloudflare Worker, Wrangler, Vercel, D1, R2 or server-side authenti
 
 ### External landing-page assets
 
-The landing page loads its background video and primary display font from external CDNs. It falls back to black and locally bundled Geist Pixel Circle when those assets are unavailable.
+The landing page loads its background video from an external CDN and falls back to black. The site uses Comic Sans MS when it is installed on the device, with Comic Neue as a web font fallback.
 
 ## Lesson publishing
 

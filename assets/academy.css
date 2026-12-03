@@ -28,12 +28,12 @@
 .mission-card :focus-visible { outline-color: #f2c8ab; }
 .timer-card { align-content: center; }
 .timer-card h2 { font-size: 20px; }
-.focus-time { color: var(--accent); font: 680 clamp(29px, 4vw, 46px)/1.1 var(--mono); letter-spacing: -.06em; padding-block: 8px; }
+.focus-time { color: var(--accent); font: 680 clamp(29px, 4vw, 46px)/1.1 var(--font-site); letter-spacing: -.06em; padding-block: 8px; }
 .d0-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px; }
 .d0-item input { margin-top: 5px; }
 .d0-item .text-link { font-size: 13px; }
 .project-card { overflow: hidden; border: 1px solid #51435f; border-radius: 12px; background: var(--surface); }
-.project-route { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 20px; background: #272033; color: #e3d7f3; font: 700 13px var(--mono); }
+.project-route { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 20px; background: #272033; color: #e3d7f3; font: 700 13px var(--font-site); }
 .project-route span { border: 1px solid #6a557d; background: #1b1622; padding: 7px 9px; border-radius: 5px; }
 .project-route b { font-weight: 500; }
 .project-assistant { border-color: #604737; }
@@ -52,14 +52,14 @@
 .day-tile.ready:hover { border-color: var(--accent); background: var(--accent-soft); }
 .day-tile.done { background: #17261d; }
 .day-tile:disabled { background: #222024; color: var(--muted); }
-.day-num, .tile-status { color: var(--muted); font: 650 11px var(--mono); }
+.day-num, .tile-status { color: var(--muted); font: 650 11px var(--font-site); }
 .lock { color: var(--accent); font-size: 15px; line-height: 1; }
 .tile-title { font-weight: 730; line-height: 1.25; }
 .tile-status { margin-top: 3px; }
 
 .lesson-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 20px; margin-bottom: 16px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
 .lesson-heading > div { flex: 1 1 360px; min-width: 0; }
-.lesson-heading h1 { max-width: 21ch; margin: 6px 0 12px; font: 400 clamp(27px, 4.5vw, 56px)/1.1 var(--font-display); letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
+.lesson-heading h1 { max-width: 21ch; margin: 6px 0 12px; font: 400 clamp(27px, 4.5vw, 56px)/1.1 var(--font-site); letter-spacing: -.04em; overflow-wrap: anywhere; text-wrap: balance; }
 .lesson-heading p { max-width: 67ch; color: var(--ink-soft); margin-bottom: 0; }
 .day-nav { display: flex; flex-wrap: wrap; gap: 7px; }
 .timeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -67,7 +67,7 @@
 .time-step:hover { background: #282033; }
 .time-step.active { border-color: var(--accent); box-shadow: inset 0 -2px #cab5e6; background: var(--accent-soft); color: #f0e4fd; }
 .time-step strong { font-size: 13px; }
-.time-step small { color: var(--muted); font: 650 11px var(--mono); }
+.time-step small { color: var(--muted); font: 650 11px var(--font-site); }
 .stage-check { position: absolute; right: 5px; top: 2px; font-size: 12px; color: #9fe0ac; }
 .agenda-detail { margin-top: 11px; }
 #lesson-panel { margin-top: 4px; }
@@ -77,9 +77,9 @@
 .chapter-head { display: flex; gap: 14px; align-items: center; padding: clamp(14px, 2vw, 22px); border-bottom: 1px solid var(--line); background: #211b27; }
 .chapter-head h3 { margin: 0; font-size: clamp(20px, 2.8vw, 28px); letter-spacing: -.04em; }
 .chapter-head .eyebrow { margin-bottom: 4px; }
-.chapter-numeral { flex: none; color: var(--accent); font: 650 20px var(--mono); }
+.chapter-numeral { flex: none; color: var(--accent); font: 650 20px var(--font-site); }
 .chapter-main { padding: clamp(14px, 3vw, 26px); }
-.guide-label, .hint-label { display: block; margin: 5px 0; color: var(--accent); font: 700 11px/1.45 var(--mono); letter-spacing: .04em; }
+.guide-label, .hint-label { display: block; margin: 5px 0; color: var(--accent); font: 700 11px/1.45 var(--font-site); letter-spacing: .04em; }
 .deep-prose { max-width: 72ch; white-space: pre-line; }
 .guide-pair > div, .guide-pitfall { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #1c1920; }
 .guide-pair p, .guide-pitfall p { margin-bottom: 0; }
@@ -97,7 +97,7 @@
 .ref-check input, .check-row input, .answer input { margin-top: 5px; }
 .reference { margin-top: 10px; padding: 14px; border-radius: 9px; background: #111014; color: #f6f4fa; }
 .reference .tiny, .reference .hint-label { color: #ddd1f1; }
-.reference pre { max-width: 100%; overflow-x: auto; margin-block: 10px; font: 14px/1.55 var(--mono); }
+.reference pre { max-width: 100%; overflow-x: auto; margin-block: 10px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .reference .expected { margin-top: 10px; padding: 9px; background: #26202e; border-radius: 6px; overflow-wrap: anywhere; }
 .code-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
 .copy-code { min-height: 44px; padding: 5px 10px; border: 1px solid #746485; border-radius: 6px; background: #26202e; color: white; }
@@ -113,7 +113,7 @@
 .bug-arena { padding: 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .bug-kicker, .bug-tip { color: var(--muted); font-size: 13px; margin-block: 7px; }
 .bug-option { display: flex; align-items: center; gap: 8px; text-align: left; }
-.bug-choice-letter { color: var(--accent); font: 700 13px var(--mono); }
+.bug-choice-letter { color: var(--accent); font: 700 13px var(--font-site); }
 .bug-option.is-right { background: #192c21; border-color: #4a7c57; }
 .bug-option.picked:not(.is-right) { background: #342129; border-color: #97606a; }
 
