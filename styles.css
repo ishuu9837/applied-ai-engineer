@@ -26,8 +26,6 @@ body.landing-mode {
   --trust-bg: #28282a;
   --trust-border: rgba(255, 255, 255, 0.4);
   --trust-text: #c4c2c3;
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-display: "BubbledotICG-FinePos", "Geist Pixel Circle", monospace;
   --pad-y: clamp(16px, 2.4vh, 28px);
   --pad-x: clamp(14px, 3vw, 32px);
   --nav-height: clamp(44px, 5.2vw, 48px);
@@ -50,6 +48,7 @@ body.landing-mode {
 
 .bg, .bg-video { position: absolute; inset: 0; }
 .bg { overflow: hidden; background: var(--bg); z-index: 0; }
+.bg::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0002, #0006 52%, #0009); }
 .bg-video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .landing-header, .hero, .stats, .mobile-menu { z-index: 1; }
 .page [hidden] { display: none !important; }
@@ -175,7 +174,7 @@ body.landing-mode {
   display: inline-flex;
   align-items: center;
   height: var(--trust-size);
-  padding: 0 13px 0 calc(var(--trust-size) * .58);
+  padding: 0 10px 0 calc(var(--trust-size) * .58);
   border: 1px solid var(--trust-border);
   border-radius: 999px;
   background: var(--trust-bg);
@@ -286,7 +285,7 @@ body.landing-mode {
 
 @media (max-width: 420px) {
   .trust { --trust-size: 34px; }
-  .trust-pill { font-size: 12px; }
+  .trust-pill { font-size: 11px; }
   .headline { letter-spacing: -.09em; line-height: 1.04; }
 }
 
@@ -305,6 +304,7 @@ body.landing-mode {
   .subhead { margin-block: 7px 8px; font-size: 14px; line-height: 1.25; }
   .cta { padding-block: 7px; }
   .stats { gap: 4px 10px; }
+  .mobile-menu { max-height: calc(100% - var(--pad-y) - 64px); overflow-y: auto; }
   .stats .stat { gap: 2px; }
 }
 

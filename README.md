@@ -8,7 +8,7 @@ The site combines a course landing page with an interactive learning workspace. 
 
 ## What's inside
 
-- **Landing page:** a full-viewport background video, responsive navigation and a **Get Started** button.
+- **Landing page:** a full-viewport background video, responsive navigation and a **Start learning** button.
 - **Mission dashboard:** overview of your learning sprint, available lessons and progress.
 - **20-day roadmap:** structured AI engineering curriculum with staged releases.
 - **Hands-on learning:** lesson concepts, exercises, hints, reference material and project challenges.

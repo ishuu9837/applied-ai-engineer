@@ -55,7 +55,7 @@ function shell(content){
  const status=lessonLoadFailed?'Some lesson data could not be loaded':catalog.releasedDays.length?`${catalog.releasedDays.length} lessons published`:'Loading lessons';
  return `<div class="layout">
   <aside class="sidebar">
-   <a class="brand" href="#/" aria-label="Field Academy home"><span class="mark" aria-hidden="true">F<span>/</span></span><span>Field Academy</span></a>
+   <a class="brand" href="#/" aria-label="Field Academy home"><span class="mark" aria-hidden="true"><img src="./assets/logo.webp" alt="" width="26" height="26"></span><span>Field Academy</span></a>
    <nav class="nav" aria-label="Main navigation">${menuLink('home','Overview','⌂')}${menuLink('curriculum','Curriculum','≡')}${menuLink('projects','Projects','◇')}${menuLink('progress','Progress','↗')}${menuLink('settings','Settings','⚙')}</nav>
    <div class="sidebar-bottom"><div class="goal-card">
     <div class="row-between"><strong>Course progress</strong><span>${progress.done.length}/20</span></div>
@@ -78,7 +78,7 @@ function renderHome(){
  return `<header class="page-intro"><h1 class="page-title">Learning overview</h1><p class="sublead">Continue your course or pick a lesson from the curriculum.</p></header>
  <div class="dashboard-grid">
   <section class="mission-card" aria-labelledby="next-lesson"><p class="eyebrow">${mission?'Up next':'Course status'}</p><h2 id="next-lesson">${title}</h2><p>${description}</p>
-   <div class="action-row"><button class="btn btn-inverse" data-action="nav" data-route="${next?`day/${next}`:'curriculum'}">${next?'Continue lesson':'View curriculum'} <span aria-hidden="true">↗</span></button></div>
+   <div class="action-row"><button class="btn" data-action="nav" data-route="${next?`day/${next}`:'curriculum'}">${next?'Continue lesson':'View curriculum'} <span aria-hidden="true">↗</span></button></div>
   </section>
   <section class="card timer-card" aria-labelledby="focus-title"><h2 id="focus-title">Focus timer</h2><div class="focus-time" id="focus-display">${formatSeconds(focusSeconds)}</div><div class="action-row"><button class="btn btn-small" data-action="timer-toggle">${focusRunning?'Pause':'Start'} focus</button><button class="btn btn-small btn-outline" data-action="timer-reset">Reset</button></div></section>
  </div>
